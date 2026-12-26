@@ -49,20 +49,22 @@ export default function ProductArtwork({
 
   return (
     <div
-      className={`relative overflow-hidden bg-zinc-900 text-canvas flex flex-col justify-between p-6 ${className}`}
+      className={`relative overflow-hidden bg-zinc-900 text-canvas flex flex-col justify-between p-4 sm:p-6 ${className}`}
     >
-      <div className="flex items-center justify-between text-zinc-400">
-        <span className="text-[11px] tracking-widest uppercase font-medium truncate pr-4">
+      <div className="flex items-center justify-between gap-2 text-zinc-400">
+        <span className="text-[10px] sm:text-[11px] tracking-widest uppercase font-medium truncate">
           {category || 'Edition'}
         </span>
-        <CategoryGlyph category={category} />
+        <div className="shrink-0 scale-90 sm:scale-100">
+          <CategoryGlyph category={category} />
+        </div>
       </div>
 
-      <div className="border-t border-zinc-700/80 pt-4">
-        <p className="font-serif text-lg md:text-xl leading-snug text-canvas line-clamp-2">
+      <div className="border-t border-zinc-700/80 pt-3 sm:pt-4">
+        <p className="font-serif text-base sm:text-lg md:text-xl leading-snug text-canvas line-clamp-2">
           {title}
         </p>
-        <div className="mt-2 flex items-center justify-between text-[11px] text-zinc-400 font-mono tabular-nums">
+        <div className="mt-1.5 sm:mt-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-0.5 text-[10px] sm:text-[11px] text-zinc-400 font-mono tabular-nums">
           <span>M. A. Bakare Editions</span>
           {sku ? <span>{sku}</span> : null}
         </div>
