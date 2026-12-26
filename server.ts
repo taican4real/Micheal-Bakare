@@ -1,7 +1,7 @@
 import express from "express";
+import fs from "fs";
 import path from "path";
 import crypto from "crypto";
-import { createServer as createViteServer } from "vite";
 import { initializeApp, cert } from 'firebase-admin/app';
 import { getFirestore } from 'firebase-admin/firestore';
 
@@ -62,7 +62,9 @@ function isSafeCallbackUrl(rawUrl: unknown): string | undefined {
 
 async function startServer() {
   const app = express();
-  const PORT = 3000;
+  const PORT = Number(process.env.PORT) || 3000;
+  const isProduction =
+    process.env.NODE_ENV === "production" || process.env.RENDER === "true";
   
   app.use(express.json({
     limit: '1mb',
@@ -648,25 +650,51 @@ async function startServer() {
     }
   });
 
-  // Vite middleware for development
-  if (process.env.NODE_ENV !== "production") {
+  // Vite middleware for development; static bundle in production
+  if (!isProduction) {
+    const { createServer: createViteServer } = await import("vite");
     const vite = await createViteServer({
       server: { middlewareMode: true },
       appType: "spa",
     });
     app.use(vite.middlewares);
   } else {
-    // In production, serve the built static files
-    const distPath = path.join(process.cwd(), 'dist');
+    const cwdDist = path.join(process.cwd(), 'dist');
+    const distPath = fs.existsSync(path.join(cwdDist, 'index.html'))
+      ? cwdDist
+      : __dirname;
     app.use(express.static(distPath));
     app.get('*', (req, res) => {
+      if (req.path.startsWith('/api/')) {
+        return res.status(404).json({ error: 'API endpoint not found.' });
+      }
       res.sendFile(path.join(distPath, 'index.html'));
     });
   }
 
-  app.listen(PORT, "0.0.0.0", () => {
-    console.log(`Server running on http://localhost:${PORT}`);
+  const server = app.listen(PORT, "0.0.0.0", () => {
+    console.log(
+      `Server running on http://0.0.0.0:${PORT} (${isProduction ? "production" : "development"})`
+    );
   });
+
+  // Handle graceful shutdown signals sent by Render / container orchestrators
+  const shutdown = (signal: string) => {
+    console.log(`Received ${signal}. Closing HTTP server gracefully...`);
+    server.close(() => {
+      console.log("HTTP server closed cleanly.");
+      process.exit(0);
+    });
+    setTimeout(() => {
+      process.exit(0);
+    }, 10000).unref();
+  };
+
+  process.on("SIGTERM", () => shutdown("SIGTERM"));
+  process.on("SIGINT", () => shutdown("SIGINT"));
 }
 
-startServer();
+startServer().catch((err) => {
+  console.error("Failed to start server:", err);
+  process.exit(1);
+});
