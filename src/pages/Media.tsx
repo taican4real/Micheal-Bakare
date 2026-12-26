@@ -1,11 +1,15 @@
 import { useState, useEffect } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
-import { ScrollReveal, StaggerContainer, StaggerItem } from '../components/ScrollReveal';
-import { Download, ExternalLink, Play, Image as ImageIcon, FileText, Check, Music, Camera, Sparkles } from 'lucide-react';
+import { motion } from 'motion/react';
+import { ArrowUpRight, Image as ImageIcon, FileText, Check, Maximize2 } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { db } from '../lib/firebase';
 import { collection, onSnapshot } from 'firebase/firestore';
 import ResponsiveImage from '../components/ResponsiveImage';
+import LightboxModal, { LightboxImage } from '../components/LightboxModal';
 import SEO from '../components/SEO';
+import { RuleDraw, EDITORIAL_EASE } from '../components/ScrollReveal';
+import { SCHOLAR_LINKS, SCHOLAR_PROFILE } from '../data/scholarProfile';
+import { EDITORIAL_MEDIA } from '../data/editorialMedia';
 
 interface MediaItem {
   id: string;
@@ -21,97 +25,108 @@ interface MediaItem {
 
 const DEFAULT_MEDIA_ITEMS: MediaItem[] = [
   {
-    id: 'def-media-1',
-    title: 'The Architecture of Modern Cinematic Scoring: An In-Depth Interview',
-    url: 'https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?auto=format&fit=crop&q=80&w=1000',
-    caption: 'Discussing the interplay between orchestral instrumentation, acoustic spatialization, and narrative tension with the editor-in-chief.',
-    publisher: 'Gramophone & Score Magazine',
-    date: 'Autumn 2024',
-    category: 'Feature Interview',
-    linkUrl: 'https://www.gramophone.co.uk',
+    id: 'pub-jomuscom-2026',
+    title: 'Heritage of Grace: An Amapiano-Infused Nigerian Choral Anthem for Christmas Thanksgiving',
+    url: EDITORIAL_MEDIA.choralHall,
+    caption:
+      'Published in Vol. 2, No. 5, pp. 121–143 (December 2026). Examines the Amapiano log drum within contemporary Nigerian SATB choral writing.',
+    publisher: 'Journal of Music Composition (JOMUSCOM)',
+    date: 'Dec 2026',
+    category: 'Journal Article',
+    linkUrl: SCHOLAR_LINKS.jomuscom,
   },
   {
-    id: 'def-media-2',
-    title: 'Bridging West African Polyphony and European Classical Tradition',
-    url: 'https://images.unsplash.com/photo-1520523839898-507125cd53c1?auto=format&fit=crop&q=80&w=1000',
-    caption: 'A deep-dive critical analysis of Michael Bakare\'s cultural synthesis in Symphonic Suite No. 1 and its implications for modern orchestra programming.',
-    publisher: 'International Symphony Review',
-    date: 'Summer 2024',
-    category: 'Critical Essay',
-    linkUrl: 'https://www.southbankcentre.co.uk',
+    id: 'pub-ysr-2026',
+    title: 'Musicking the Structure of Deeper Christian Life Ministries',
+    url: EDITORIAL_MEDIA.lectureHall,
+    caption:
+      'Co-authored with Opeyemi Adeyinka Asaolu. Ethnographic investigation of church sound and congregational musicking (Vol. 11, No. 2, pp. 177–200).',
+    publisher: 'Yoruba Studies Review',
+    date: 'Sep 2026',
+    category: 'Peer-Reviewed',
+    linkUrl: SCHOLAR_LINKS.ysrDoi,
   },
   {
-    id: 'def-media-3',
-    title: 'Masterclass Spotlight: Harmonic Voice Leading for Next-Generation Composers',
-    url: 'https://images.unsplash.com/photo-1514525253161-7a46d19cd819?auto=format&fit=crop&q=80&w=1000',
-    caption: 'Coverage from the intensive London Masterclass series guiding emerging film composers through score engraving and live ensemble conduction.',
-    publisher: 'Film Music Guild Journal',
-    date: 'Spring 2024',
-    category: 'Education Feature',
-    linkUrl: 'https://filmmusicguild.org',
+    id: 'pub-ssr-2026',
+    title:
+      'Historical Significance of Kogókogó Anthem in the Cathedral Church of Holy Trinity Mọfẹ',
+    url: EDITORIAL_MEDIA.manuscriptDesk,
+    caption:
+      'Co-authored with Opeyemi Adeyinka Asaolu (Issue 22, DOI: 10.33234/SSR.22.12). Semiotic and historical study of unity through church music in Southwest Nigeria.',
+    publisher: 'Southern Semiotic Review',
+    date: '2026',
+    category: 'Peer-Reviewed',
+    linkUrl: SCHOLAR_LINKS.ssrDoi,
   },
   {
-    id: 'def-media-4',
-    title: 'BBC Radio 3 "Composer in Focus": Michael Bakare on Acoustic Space',
-    url: 'https://images.unsplash.com/photo-1465847899084-d164df4dedc6?auto=format&fit=crop&q=80&w=1000',
-    caption: 'A 45-minute broadcast feature examining how cathedral acoustics and room reverberation become living instruments in Bakare’s solo piano recordings.',
-    publisher: 'BBC Radio 3 Broadcast',
-    date: 'Winter 2023',
-    category: 'Radio & Podcast',
-    linkUrl: 'https://www.bbc.co.uk/radio3',
+    id: 'pub-ajrma-2026',
+    title:
+      'From School Choir to Professional Stage: Career Pathways in Lagos State Secondary Schools',
+    url: EDITORIAL_MEDIA.grandPiano,
+    caption:
+      'Published in Vol. 19, No. 1, pp. 21–29 (2026). Explores how secondary school choral participation shapes professional musical careers in Lagos.',
+    publisher: 'Awka Journal of Research in Music and the Arts',
+    date: '2026',
+    category: 'Journal Article',
+    linkUrl: SCHOLAR_LINKS.googleScholar,
   },
   {
-    id: 'def-media-5',
-    title: 'The Strad: Contemporary Chamber Voices of the New Decade',
-    url: 'https://images.unsplash.com/photo-1507838153414-b4b713384a76?auto=format&fit=crop&q=80&w=1000',
-    caption: 'Profile on the commissioning of Chamber Fantasy in G Minor for string sextet and harp, celebrating its crystalline polyphony.',
-    publisher: 'The Strad Review',
-    date: 'Autumn 2022',
-    category: 'Chamber Review',
-    linkUrl: 'https://www.thestrad.com',
+    id: 'pub-malthouse-2024',
+    title: "Appraisal of Ayo Oluranti's Ingenuity in Art Music Composition (Bigi Man)",
+    url: EDITORIAL_MEDIA.manuscriptDesk,
+    caption:
+      'Chapter 8 in Emerging Trends in Nigerian Art Music Composition and Performance, edited by Oghenemudiakevwe Igbi (Malthouse Press).',
+    publisher: 'Malthouse Press',
+    date: '2024',
+    category: 'Book Chapter',
+    linkUrl: SCHOLAR_LINKS.researchGate,
   },
   {
-    id: 'def-media-6',
-    title: 'Cinephile Quarterly: Transforming Sound into Psychological Truth',
-    url: 'https://images.unsplash.com/photo-1598488035139-bdbb2231ce04?auto=format&fit=crop&q=80&w=1000',
-    caption: 'An examination of the unconventional scoring techniques utilized in "The Horizon Divide"—from prepared cello scrapes to modular analog pulses.',
-    publisher: 'Cinephile International',
-    date: 'Summer 2022',
-    category: 'Film Critique',
-    linkUrl: 'https://bandcamp.com',
+    id: 'pub-jonmed-2023',
+    title: 'Analysis of Creative Components in Selected Songs of Don Jazzy',
+    url: EDITORIAL_MEDIA.grandPiano,
+    caption:
+      'Published in JONMED No. 15 (May 2023, ISSN 1597-2443). Analyzes production aesthetics and creative structure in contemporary Nigerian popular music.',
+    publisher: 'Journal of Nigerian Music Education',
+    date: 'May 2023',
+    category: 'Journal Article',
+    linkUrl: SCHOLAR_LINKS.googleScholar,
   },
 ];
 
-const PRESS_PHOTOS = [
+const VISUAL_HIGHLIGHTS = [
   {
-    url: 'https://res.cloudinary.com/diiwcoarc/image/upload/v1782327076/ChatGPT_Image_Jun_24_2026_07_50_16_PM_aqbn1u.png',
-    caption: 'Official Portrait — Studio Session (London)',
-    resolution: '300 DPI • High-Res RGB / CMYK',
+    url: SCHOLAR_PROFILE.portraitUrl,
+    caption: 'Dr. Micheal Adeleke Bakare — Official Portrait',
+    meta: 'University of Lagos · Lagos, Nigeria',
+    fig: 'Fig. 01',
   },
   {
-    url: 'https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?auto=format&fit=crop&q=80&w=1200',
-    caption: 'Concert Podium Rehearsal — Royal Festival Hall',
-    resolution: '300 DPI • Concert Photography',
+    url: EDITORIAL_MEDIA.choralHall,
+    caption: 'Choral Repertoire & Liturgical Studies',
+    meta: 'Havilland Chorale · RAMBMUSCAFRICA',
+    fig: 'Fig. 02',
   },
   {
-    url: 'https://images.unsplash.com/photo-1520523839898-507125cd53c1?auto=format&fit=crop&q=80&w=1200',
-    caption: 'Solo Piano Performance — Steinway Model D',
-    resolution: '300 DPI • Recital Stage',
+    url: EDITORIAL_MEDIA.grandPiano,
+    caption: 'Afro-Classic Piano & Music Education',
+    meta: 'Early Childhood & Pedagogy',
+    fig: 'Fig. 03',
   },
   {
-    url: 'https://images.unsplash.com/photo-1514525253161-7a46d19cd819?auto=format&fit=crop&q=80&w=1200',
-    caption: 'Scoring Stage Session — 24-piece Strings',
-    resolution: '300 DPI • Abbey Road Scoring',
+    url: EDITORIAL_MEDIA.manuscriptDesk,
+    caption: 'Scholarly Publishing & Manuscripts',
+    meta: 'ORCID 0009-0002-5686-4353',
+    fig: 'Fig. 04',
   },
 ];
 
 export default function Media() {
-  const easeCurve = [0.22, 1, 0.36, 1];
   const [mediaItems, setMediaItems] = useState<MediaItem[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [copiedBio, setCopiedBio] = useState(false);
+  const [lightboxImage, setLightboxImage] = useState<LightboxImage | null>(null);
 
-  // Subscribe to real-time updates from Admin uploads in Firestore
   useEffect(() => {
     const unsub = onSnapshot(
       collection(db, 'media'),
@@ -124,11 +139,13 @@ export default function Media() {
               title: d.title || 'Media Feature',
               url: d.url || '',
               caption: d.caption || d.description || '',
-              publisher: d.publisher || d.outlet || 'Editorial Press',
-              date: d.date || (d.createdAt?.toDate ? d.createdAt.toDate().toLocaleDateString() : 'Archive'),
+              publisher: d.publisher || d.outlet || 'Academic Feature',
+              date:
+                d.date ||
+                (d.createdAt?.toDate ? d.createdAt.toDate().toLocaleDateString() : 'Archive'),
               status: d.status || '',
               linkUrl: d.linkUrl || d.url || '#',
-              category: d.category || 'Press Feature',
+              category: d.category || 'Publication',
             } as MediaItem;
           })
           .filter(
@@ -139,11 +156,7 @@ export default function Media() {
               m.status !== 'draft'
           );
 
-        if (liveItems.length > 0) {
-          setMediaItems(liveItems);
-        } else {
-          setMediaItems(DEFAULT_MEDIA_ITEMS);
-        }
+        setMediaItems(liveItems.length > 0 ? liveItems : DEFAULT_MEDIA_ITEMS);
         setIsLoading(false);
       },
       (error) => {
@@ -157,107 +170,120 @@ export default function Media() {
   }, []);
 
   const copyPressBio = () => {
-    const pressBioText = `Michael Bakare is an internationally acclaimed composer, music producer, director, and concert pianist. His work encompasses expansive symphonic suites, critically praised cinematic feature film scores, and solo piano literature. Educated in classical counterpoint and orchestration, Bakare is recognized for his landmark synthesis of West African polyphonic rhythm and European classical heritage. He conducts masterclasses globally and publishes definitive scoring treatises. For booking and commissions, contact office@michaelbakare.com.`;
     if (navigator.clipboard) {
-      navigator.clipboard.writeText(pressBioText);
+      navigator.clipboard.writeText(SCHOLAR_PROFILE.shortBio);
       setCopiedBio(true);
       setTimeout(() => setCopiedBio(false), 2500);
     }
   };
 
   return (
-    <div className="w-full pb-32">
+    <div className="w-full pb-28">
       <SEO
-        title="Press & Media | Michael Bakare"
-        description="Explore articles, interviews, and public features documenting the work and thought leadership of Michael Bakare."
+        title="Publications, Press & Media | Dr. Micheal Adeleke Bakare"
+        description="Verified journal appearances, scholarly databases, and official biographical kit for Dr. Micheal Adeleke Bakare (University of Lagos)."
         url="/media"
       />
 
-      {/* Hero Section */}
-      <section className="max-w-7xl mx-auto px-6 sm:px-12 pt-32 pb-16 md:pt-48 md:pb-24">
-        <div className="max-w-3xl">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, ease: easeCurve }}
-          >
-            <span className="text-xs uppercase tracking-widest font-semibold text-ink-muted mb-4 block">
-              Press, Features & Critical Reviews
-            </span>
-            <h1 className="font-serif text-4xl sm:text-5xl md:text-7xl leading-[1.08] tracking-tight text-ink mb-8">
-              Press, publications & media archive.
-            </h1>
-            <p className="text-lg md:text-xl text-ink-muted mb-12 max-w-2xl leading-relaxed font-light">
-              Explore critical reviews, in-depth interviews, radio broadcasts, and official press kit resources
-              documenting the work of Michael Bakare.
-            </p>
-          </motion.div>
-        </div>
+      {/* Editorial Hero */}
+      <section className="max-w-7xl mx-auto px-6 sm:px-12 pt-14 pb-12 md:pt-20 md:pb-16">
+        <motion.div
+          initial={{ opacity: 0, y: 18 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.75, ease: EDITORIAL_EASE }}
+          className="max-w-3xl"
+        >
+          <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-accent mb-4">
+            Journals, Profiles &amp; Speaker Kit
+          </p>
+          <h1 className="font-serif text-4xl sm:text-5xl md:text-7xl leading-[1.06] tracking-tight text-ink mb-7">
+            Scholarly appearances &amp; media.
+          </h1>
+          <p className="text-base sm:text-lg md:text-xl text-ink-muted max-w-2xl leading-relaxed font-light">
+            Selected peer-reviewed journal appearances, book chapters, verified database links, and
+            official biographical copy for conference hosts and presenters.
+          </p>
+        </motion.div>
+        <RuleDraw className="mt-14" />
       </section>
 
-      {/* Media Grid */}
-      <section className="max-w-7xl mx-auto px-6 sm:px-12 mb-32">
+      {/* Clean Unboxed Media Grid */}
+      <section className="max-w-7xl mx-auto px-6 sm:px-12 mb-28">
         {isLoading ? (
-          <div className="py-24 text-center text-ink-muted font-light">Loading media archive...</div>
+          <div className="py-24 text-center text-ink-muted font-light">
+            Loading media archive...
+          </div>
         ) : (
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-10">
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-14">
             {mediaItems.map((item, index) => (
               <motion.article
                 key={item.id}
-                initial={{ opacity: 0, y: 25 }}
+                initial={{ opacity: 0, y: 20 }}
                 whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: '-50px' }}
-                transition={{ duration: 0.7, delay: (index % 6) * 0.08, ease: easeCurve }}
-                className="group flex flex-col justify-between bg-surface rounded-3xl p-5 border border-border-subtle hover:border-ink/40 transition-all duration-300 shadow-sm hover:shadow-md"
+                viewport={{ once: true, margin: '-60px' }}
+                transition={{
+                  duration: 0.65,
+                  delay: Math.min((index % 6) * 0.06, 0.25),
+                  ease: EDITORIAL_EASE,
+                }}
+                className="group flex flex-col"
               >
-                <div>
-                  <div className="aspect-video bg-zinc-100 rounded-2xl overflow-hidden relative mb-5 border border-border-subtle">
-                    {item.url ? (
+                <div className="aspect-[16/10] bg-zinc-100 rounded-2xl overflow-hidden relative mb-4 border border-border-subtle">
+                  {item.url ? (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setLightboxImage({
+                          src: item.url,
+                          alt: item.title,
+                          caption: item.title,
+                          meta: `${item.publisher || 'Publication'} · ${item.date}`,
+                        })
+                      }
+                      aria-label={`Inspect ${item.title} image`}
+                      className="w-full h-full block text-left"
+                    >
                       <ResponsiveImage
                         src={item.url}
                         alt={item.title}
                         className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
                       />
-                    ) : (
-                      <div className="absolute inset-0 flex items-center justify-center text-ink-muted font-serif text-sm bg-zinc-100">
-                        <ImageIcon size={28} className="opacity-40" />
-                      </div>
-                    )}
-
-                    {item.category && (
-                      <div className="absolute top-3 left-3 bg-canvas/90 backdrop-blur-sm px-3 py-1 rounded-full text-[10px] font-semibold tracking-wider uppercase border border-border-subtle text-ink shadow-sm">
-                        {item.category}
-                      </div>
-                    )}
-                  </div>
-
-                  <div className="flex items-center justify-between mb-2">
-                    <span className="text-[11px] uppercase tracking-widest font-semibold text-ink-muted">
-                      {item.publisher || 'Editorial'}
-                    </span>
-                    <span className="text-xs text-ink-muted font-mono">{item.date}</span>
-                  </div>
-
-                  <h2 className="font-serif text-2xl text-ink mb-3 group-hover:text-ink-muted transition-colors leading-snug">
-                    {item.title}
-                  </h2>
-
-                  {item.caption && (
-                    <p className="text-xs text-ink-muted font-light leading-relaxed mb-6 line-clamp-3">
-                      {item.caption}
-                    </p>
+                    </button>
+                  ) : (
+                    <div className="w-full h-full flex items-center justify-center text-ink-muted">
+                      <ImageIcon size={24} className="opacity-40" />
+                    </div>
                   )}
                 </div>
 
-                <div className="pt-4 border-t border-border-subtle mt-auto">
+                <div className="flex items-center justify-between gap-2 text-[11px] font-mono uppercase tracking-wider text-ink-muted mb-2">
+                  <span className="truncate">{item.publisher || 'Publication'}</span>
+                  <span className="shrink-0 tabular-nums">{item.date}</span>
+                </div>
+
+                <h2 className="font-serif text-xl text-ink mb-2.5 group-hover:text-accent transition-colors leading-snug">
+                  {item.title}
+                </h2>
+
+                {item.caption && (
+                  <p className="text-sm text-ink-muted font-light leading-relaxed mb-5 line-clamp-3">
+                    {item.caption}
+                  </p>
+                )}
+
+                <div className="mt-auto pt-4 border-t border-border-subtle">
                   <a
-                    href={item.linkUrl && item.linkUrl !== '#' ? item.linkUrl : 'https://www.gramophone.co.uk'}
+                    href={
+                      item.linkUrl && item.linkUrl !== '#'
+                        ? item.linkUrl
+                        : SCHOLAR_LINKS.googleScholar
+                    }
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-xs uppercase tracking-wider font-semibold flex items-center justify-between text-ink hover:text-ink-muted transition-colors group-hover:translate-x-0.5"
+                    className="inline-flex items-center justify-between w-full text-xs uppercase tracking-widest font-medium text-ink hover:text-accent transition-colors"
                   >
-                    <span>Read Article & Feature</span>
-                    <ExternalLink size={14} />
+                    <span>View Publication</span>
+                    <ArrowUpRight size={14} />
                   </a>
                 </div>
               </motion.article>
@@ -266,111 +292,151 @@ export default function Media() {
         )}
       </section>
 
-      {/* Curated Photography Gallery */}
-      <section className="bg-surface py-28 border-y border-border-subtle mb-32">
+      {/* Curated Gallery Visual Archive with Lightbox */}
+      <section className="bg-surface py-24 border-y border-border-subtle mb-24">
         <div className="max-w-7xl mx-auto px-6 sm:px-12">
-          <div className="max-w-3xl mb-16">
-            <span className="text-xs uppercase tracking-widest font-semibold text-ink-muted mb-4 block">
-              Visual Archive
-            </span>
-            <h2 className="font-serif text-3xl md:text-5xl text-ink leading-tight">
-              Selected Performance & Studio Photography
-            </h2>
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-14">
+            <div>
+              <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-accent mb-3">
+                Visual Overview
+              </p>
+              <h2 className="font-serif text-3xl md:text-5xl text-ink leading-tight">
+                Portrait &amp; Practice Plates
+              </h2>
+            </div>
+            <p className="text-xs font-mono text-ink-muted">Click any plate to enlarge</p>
           </div>
 
           <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {PRESS_PHOTOS.map((photo, pIdx) => (
-              <div
-                key={pIdx}
-                className="group relative bg-canvas rounded-2xl overflow-hidden border border-border-subtle shadow-sm"
-              >
-                <div className="aspect-[4/5] overflow-hidden bg-zinc-100">
+            {VISUAL_HIGHLIGHTS.map((photo, pIdx) => (
+              <figure key={pIdx} className="group">
+                <button
+                  type="button"
+                  onClick={() =>
+                    setLightboxImage({
+                      src: photo.url,
+                      alt: photo.caption,
+                      caption: photo.caption,
+                      meta: photo.meta,
+                    })
+                  }
+                  className="block w-full aspect-[4/5] rounded-2xl overflow-hidden bg-zinc-200 border border-border-subtle relative mb-3 text-left"
+                >
                   <ResponsiveImage
                     src={photo.url}
                     alt={photo.caption}
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+                    className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-700"
                   />
-                </div>
-                <div className="p-4">
-                  <p className="text-xs font-serif text-ink font-medium leading-snug mb-1">
-                    {photo.caption}
-                  </p>
-                  <p className="text-[10px] text-ink-muted uppercase tracking-wider font-mono">
-                    {photo.resolution}
-                  </p>
-                </div>
-              </div>
+                  <span className="absolute bottom-3 right-3 w-9 h-9 rounded-full bg-black/45 backdrop-blur-sm text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                    <Maximize2 size={14} />
+                  </span>
+                </button>
+                <figcaption>
+                  <div className="flex items-center justify-between text-[10px] font-mono text-accent mb-1">
+                    <span>{photo.fig}</span>
+                  </div>
+                  <p className="text-sm font-serif text-ink leading-snug mb-1">{photo.caption}</p>
+                  <p className="text-[11px] text-ink-muted font-mono">{photo.meta}</p>
+                </figcaption>
+              </figure>
             ))}
           </div>
         </div>
       </section>
 
-      {/* Official Press Kit Section */}
+      {/* Official Speaker & Press Kit */}
       <section className="max-w-7xl mx-auto px-6 sm:px-12">
         <div className="bg-ink text-canvas rounded-3xl p-8 sm:p-14 border border-zinc-800">
-          <div className="grid lg:grid-cols-12 gap-12 items-center">
-            
+          <div className="grid lg:grid-cols-12 gap-12 items-start">
             <div className="lg:col-span-7 space-y-6">
-              <span className="text-xs uppercase tracking-widest font-semibold text-zinc-400 block">
-                Official Media Package
-              </span>
+              <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-zinc-400">
+                Official Speaker &amp; Press Kit
+              </p>
               <h2 className="font-serif text-3xl sm:text-4xl md:text-5xl leading-tight text-canvas">
-                Official Press Kit & Curator Resources
+                Verified Biographical Summary
               </h2>
-              <p className="text-zinc-400 font-light leading-relaxed text-base max-w-xl">
-                Curated for festival directors, conductors, music journalists, and institutional presenters.
-                Access approved biographical copy, 300 DPI approved portraits, concert riders, and repertoire catalogues.
+              <p className="text-zinc-300 font-light leading-[1.78] text-base max-w-xl">
+                {SCHOLAR_PROFILE.shortBio}
               </p>
 
               <div className="flex flex-wrap items-center gap-4 pt-2">
                 <button
+                  type="button"
                   onClick={copyPressBio}
-                  className="inline-flex items-center gap-2 bg-canvas text-ink px-6 py-3.5 rounded-full font-medium text-xs uppercase tracking-wider hover:bg-zinc-200 transition-colors"
+                  className="inline-flex items-center gap-2 bg-canvas text-ink px-7 py-3.5 rounded-full font-medium text-xs uppercase tracking-widest hover:bg-zinc-200 transition-colors"
                 >
-                  {copiedBio ? <Check size={16} className="text-emerald-700" /> : <FileText size={16} />}
-                  {copiedBio ? 'Biography Copied to Clipboard' : 'Copy Official Press Bio'}
+                  {copiedBio ? (
+                    <Check size={15} className="text-emerald-700" />
+                  ) : (
+                    <FileText size={15} />
+                  )}
+                  {copiedBio ? 'Bio Copied' : 'Copy Official Bio'}
                 </button>
 
-                <a
-                  href="mailto:office@michaelbakare.com?subject=Press%20Kit%20Request%20-%20High%20Res%20Assets"
-                  className="inline-flex items-center gap-2 border border-zinc-700 text-canvas px-6 py-3.5 rounded-full font-medium text-xs uppercase tracking-wider hover:border-canvas transition-colors"
+                <Link
+                  to="/contact"
+                  className="inline-flex items-center gap-2 border border-zinc-700 text-canvas px-7 py-3.5 rounded-full font-medium text-xs uppercase tracking-widest hover:border-canvas transition-colors"
                 >
-                  <Download size={16} />
-                  Request Full High-Res ZIP
-                </a>
+                  Speaking Inquiries
+                </Link>
               </div>
             </div>
 
-            <div className="lg:col-span-5 bg-zinc-900 border border-zinc-800 rounded-2xl p-6 sm:p-8 space-y-4">
-              <h3 className="text-xs uppercase tracking-widest font-semibold text-zinc-300 pb-2 border-b border-zinc-800">
-                Package Contents
+            <div className="lg:col-span-5 lg:border-l lg:border-zinc-800 lg:pl-12">
+              <h3 className="font-mono text-[11px] uppercase tracking-widest text-zinc-400 pb-4 border-b border-zinc-800">
+                Verified Identifiers
               </h3>
-              <ul className="space-y-3 text-xs text-zinc-400 font-light">
-                <li className="flex items-center gap-2.5">
-                  <span className="w-1.5 h-1.5 rounded-full bg-zinc-200" />
-                  <span>Approved 100-word, 250-word, and 500-word official bios</span>
-                </li>
-                <li className="flex items-center gap-2.5">
-                  <span className="w-1.5 h-1.5 rounded-full bg-zinc-200" />
-                  <span>Print-ready 300DPI TIFF & JPG color/B&W portraits</span>
-                </li>
-                <li className="flex items-center gap-2.5">
-                  <span className="w-1.5 h-1.5 rounded-full bg-zinc-200" />
-                  <span>Complete chronological repertoire & commission catalogue</span>
-                </li>
-                <li className="flex items-center gap-2.5">
-                  <span className="w-1.5 h-1.5 rounded-full bg-zinc-200" />
-                  <span>Concert grand piano specification & acoustic stage rider</span>
-                </li>
-              </ul>
-              <div className="pt-4 border-t border-zinc-800 text-[11px] text-zinc-400">
-                Media inquiries: <a href="mailto:office@michaelbakare.com" className="text-zinc-200 underline">office@michaelbakare.com</a>
-              </div>
+              <dl className="divide-y divide-zinc-800/80 text-sm">
+                <div className="py-4 flex items-center justify-between gap-4">
+                  <dt className="text-zinc-400">Google Scholar</dt>
+                  <dd>
+                    <a
+                      href={SCHOLAR_LINKS.googleScholar}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-canvas hover:underline font-mono text-xs inline-flex items-center gap-1"
+                    >
+                      nTSKdToAAAAJ <ArrowUpRight size={13} />
+                    </a>
+                  </dd>
+                </div>
+                <div className="py-4 flex items-center justify-between gap-4">
+                  <dt className="text-zinc-400">ResearchGate</dt>
+                  <dd>
+                    <a
+                      href={SCHOLAR_LINKS.researchGate}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-canvas hover:underline font-mono text-xs inline-flex items-center gap-1"
+                    >
+                      Micheal-Bakare-3 <ArrowUpRight size={13} />
+                    </a>
+                  </dd>
+                </div>
+                <div className="py-4 flex items-center justify-between gap-4">
+                  <dt className="text-zinc-400">ORCID iD</dt>
+                  <dd>
+                    <a
+                      href={SCHOLAR_LINKS.orcid}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-canvas hover:underline font-mono text-xs inline-flex items-center gap-1"
+                    >
+                      {SCHOLAR_PROFILE.orcidId} <ArrowUpRight size={13} />
+                    </a>
+                  </dd>
+                </div>
+                <div className="py-4 flex items-center justify-between gap-4">
+                  <dt className="text-zinc-400">Memberships</dt>
+                  <dd className="font-mono text-xs text-zinc-200">ISME · ANIM · SOMEN · PASMAE</dd>
+                </div>
+              </dl>
             </div>
-
           </div>
         </div>
       </section>
+
+      <LightboxModal image={lightboxImage} onClose={() => setLightboxImage(null)} />
     </div>
   );
 }

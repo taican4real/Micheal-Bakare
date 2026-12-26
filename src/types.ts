@@ -96,25 +96,33 @@ export interface QuoteRequest {
 }
 
 export const PRODUCT_CATEGORIES = [
-  'eBooks/PDFs',
+  'Choral Scores',
   'Sheet Music',
+  'Books & Monographs',
+  'Education Guides',
   'Audio Recordings',
   'Manuscripts',
-  'Scores',
-  'Music Compositions',
-  'Other Digital Products'
+  'Digital Resources',
 ];
+
+export type FulfillmentType = 'digital' | 'physical';
+export type PaymentStatus = 'UNPAID' | 'PAID' | 'FAILED' | 'REFUNDED';
+export type SupportedCurrency = 'NGN' | 'USD' | 'GBP' | 'EUR';
 
 export interface Product {
   id?: string;
   title: string;
   description: string;
   price: number;
-  currency: string;
+  currency: SupportedCurrency | string;
   category: string;
   coverImageUrl: string;
   features: string[];
+  fulfillmentType?: FulfillmentType;
+  sku?: string;
+  stock?: number;
   previewUrl?: string;
+  downloadUrl?: string;
   selarPaymentUrl?: string;
   storagePath?: string;
   metadata?: Record<string, string>;
@@ -134,12 +142,18 @@ export interface Order {
   id?: string;
   customerName: string;
   customerEmail: string;
+  customerPhone?: string;
+  shippingAddress?: string;
   items: CartItem[];
   totalAmount: number;
   currency: string;
   status: OrderStatus;
+  paymentProvider?: 'paystack' | 'manual';
+  paymentReference?: string;
+  paymentStatus?: PaymentStatus;
+  paymentChannel?: string;
+  paidAt?: string;
   accessKey?: string;
   createdAt?: any;
   updatedAt?: any;
 }
-

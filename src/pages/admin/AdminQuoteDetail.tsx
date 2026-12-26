@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { db } from '../../lib/firebase';
-import { doc, getDoc, updateDoc } from 'firebase/firestore';
+import { doc, getDoc, updateDoc, serverTimestamp } from 'firebase/firestore';
 import { QuoteRequest, QUOTE_STATUSES, QuoteStatus } from '../../types';
 import { ArrowLeft, Download, Mail, Phone, Building, MapPin, Calendar, DollarSign, FileText } from 'lucide-react';
 
@@ -35,7 +35,7 @@ export default function AdminQuoteDetail() {
     if (!id || !quote) return;
     try {
       const docRef = doc(db, 'quotes', id);
-      await updateDoc(docRef, { status: newStatus });
+      await updateDoc(docRef, { status: newStatus, updatedAt: serverTimestamp() });
       setQuote({ ...quote, status: newStatus });
     } catch (err) {
       alert("Failed to update status");

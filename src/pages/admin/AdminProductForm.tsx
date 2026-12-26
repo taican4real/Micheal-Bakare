@@ -1,159 +1,169 @@
-import React, { useState, useEffect } from 'react';
-import { db } from '../../lib/firebase';
-import { collection, doc, getDoc, addDoc, updateDoc, serverTimestamp } from 'firebase/firestore';
-import { useNavigate, useParams, Link } from 'react-router-dom';
-import { Product, PRODUCT_CATEGORIES } from '../../types';
+import React, { useEffect, useState } from 'react';
+import { Link, useNavigate, useParams } from 'react-router-dom';
+import { addDoc, collection, doc, getDoc, serverTimestamp, updateDoc } from 'firebase/firestore';
 import { ArrowLeft, Plus, Trash2 } from 'lucide-react';
+import { db, handleFirestoreError, OperationType } from '../../lib/firebase';
+import { PRODUCT_CATEGORIES, Product } from '../../types';
 import FileUpload from '../../components/FileUpload';
 
 export default function AdminProductForm() {
-  const { id } = useParams();
+  const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const isEditing = Boolean(id);
 
   const [isLoading, setIsLoading] = useState(isEditing);
   const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [newFeature, setNewFeature] = useState('');
 
   const [formData, setFormData] = useState<Partial<Product>>({
     title: '',
     description: '',
-    price: 0,
-    currency: 'USD',
+    price: 5000,
+    currency: 'NGN',
     category: PRODUCT_CATEGORIES[0],
     coverImageUrl: '',
-    features: [],
+    fulfillmentType: 'digital',
+    sku: '',
+    stock: 999,
     previewUrl: '',
-    metadata: {},
+    downloadUrl: '',
     storagePath: '',
-    selarPaymentUrl: '',
-    status: 'active', // Default to active so products are immediately visible on the store
+    features: [],
+    status: 'active',
   });
 
-  const [metadataEntries, setMetadataEntries] = useState<{ key: string; value: string }[]>([]);
-
   useEffect(() => {
-    if (isEditing && id) {
-      const fetchProduct = async () => {
-        try {
-          const docRef = doc(db, 'products', id);
-          const docSnap = await getDoc(docRef);
-          if (docSnap.exists()) {
-            const data = docSnap.data() as Product;
-            setFormData({
-              ...data,
-              features: data.features || [],
-              previewUrl: data.previewUrl || '',
-              status: data.status || 'active',
-            });
-            if (data.metadata) {
-              setMetadataEntries(
-                Object.entries(data.metadata).map(([k, v]) => ({ key: k, value: v as string }))
-              );
-            }
-          } else {
-            setError('Product not found');
-          }
-        } catch (err: any) {
-          setError('Error fetching product details: ' + (err.message || ''));
-        } finally {
-          setIsLoading(false);
+    if (!isEditing || !id) return;
+
+    getDoc(doc(db, 'products', id))
+      .then((snap) => {
+        if (snap.exists()) {
+          const data = snap.data();
+          setFormData({
+            title: data.title || '',
+            description: data.description || '',
+            price: Number(data.price ?? 0),
+            currency: data.currency || 'NGN',
+            category: data.category || PRODUCT_CATEGORIES[0],
+            coverImageUrl: data.coverImageUrl || '',
+            fulfillmentType: data.fulfillmentType || 'digital',
+            sku: data.sku || '',
+            stock: typeof data.stock === 'number' ? data.stock : 999,
+            previewUrl: data.previewUrl || '',
+            downloadUrl: data.downloadUrl || '',
+            storagePath: data.storagePath || '',
+            features: Array.isArray(data.features) ? data.features : [],
+            status: String(data.status || 'active').toLowerCase() === 'draft' ? 'draft' : 'active',
+          });
+        } else {
+          setError('Product not found.');
         }
-      };
-      fetchProduct();
-    }
+      })
+      .catch((err) => {
+        handleFirestoreError(err, OperationType.GET, `products/${id}`);
+      })
+      .finally(() => setIsLoading(false));
   }, [id, isEditing]);
 
-  const handleInputChange = (
+  const handleChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>
   ) => {
     const { name, value } = e.target;
+    if (name === 'price' || name === 'stock') {
+      const numeric = value === '' ? 0 : Math.max(0, Number(value));
+      setFormData((prev) => ({ ...prev, [name]: Number.isFinite(numeric) ? numeric : 0 }));
+      return;
+    }
     setFormData((prev) => ({ ...prev, [name]: value }));
   };
 
   const handleAddFeature = () => {
-    setFormData((prev) => ({ ...prev, features: [...(prev.features || []), ''] }));
-  };
-
-  const handleUpdateFeature = (index: number, value: string) => {
-    const newFeatures = [...(formData.features || [])];
-    newFeatures[index] = value;
-    setFormData((prev) => ({ ...prev, features: newFeatures }));
+    const trimmed = newFeature.trim();
+    if (!trimmed) return;
+    setFormData((prev) => ({
+      ...prev,
+      features: [...(prev.features || []).slice(0, 29), trimmed],
+    }));
+    setNewFeature('');
   };
 
   const handleRemoveFeature = (index: number) => {
-    const newFeatures = [...(formData.features || [])];
-    newFeatures.splice(index, 1);
-    setFormData((prev) => ({ ...prev, features: newFeatures }));
-  };
-
-  const handleAddMetadata = () => {
-    setMetadataEntries((prev) => [...prev, { key: '', value: '' }]);
-  };
-
-  const handleUpdateMetadata = (index: number, field: 'key' | 'value', val: string) => {
-    const newEntries = [...metadataEntries];
-    newEntries[index][field] = val;
-    setMetadataEntries(newEntries);
-  };
-
-  const handleRemoveMetadata = (index: number) => {
-    const newEntries = [...metadataEntries];
-    newEntries.splice(index, 1);
-    setMetadataEntries(newEntries);
+    setFormData((prev) => {
+      const next = [...(prev.features || [])];
+      next.splice(index, 1);
+      return { ...prev, features: next };
+    });
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setIsSaving(true);
     setError(null);
 
+    const title = (formData.title || '').trim();
+    if (!title) {
+      setError('Product title is required.');
+      return;
+    }
+
+    const price = Number(formData.price ?? 0);
+    if (!Number.isFinite(price) || price < 0 || price > 100000000) {
+      setError('Enter a valid non-negative price.');
+      return;
+    }
+
+    setIsSaving(true);
+
+    const payload = {
+      title: title.slice(0, 300),
+      description: (formData.description || '').slice(0, 8000),
+      price,
+      currency: ['NGN', 'USD', 'GBP', 'EUR'].includes(String(formData.currency))
+        ? String(formData.currency)
+        : 'NGN',
+      category: (formData.category || PRODUCT_CATEGORIES[0]).slice(0, 120),
+      coverImageUrl: (formData.coverImageUrl || '').slice(0, 1000),
+      fulfillmentType: formData.fulfillmentType === 'physical' ? 'physical' : 'digital',
+      sku: (formData.sku || '').slice(0, 64),
+      stock: Math.max(0, Math.min(1000000, Number(formData.stock ?? 0))),
+      previewUrl: (formData.previewUrl || '').slice(0, 1000),
+      downloadUrl: (formData.downloadUrl || '').slice(0, 1000),
+      storagePath: (formData.storagePath || '').slice(0, 500),
+      features: (formData.features || []).slice(0, 30),
+      status: formData.status === 'draft' ? 'draft' : 'active',
+    };
+
     try {
-      const metadataObj: Record<string, string> = {};
-      metadataEntries.forEach((entry) => {
-        if (entry.key.trim() && entry.value.trim()) {
-          metadataObj[entry.key.trim()] = entry.value.trim();
-        }
-      });
-
-      const cleanData = {
-        ...formData,
-        price: Number(formData.price),
-        features: formData.features?.filter((f) => f.trim() !== '') || [],
-        metadata: metadataObj,
-      };
-
       if (isEditing && id) {
-        const docRef = doc(db, 'products', id);
-        await updateDoc(docRef, {
-          ...cleanData,
+        await updateDoc(doc(db, 'products', id), {
+          ...payload,
           updatedAt: serverTimestamp(),
         });
       } else {
         await addDoc(collection(db, 'products'), {
-          ...cleanData,
+          ...payload,
           createdAt: serverTimestamp(),
           updatedAt: serverTimestamp(),
         });
       }
-      navigate('/admin/store');
+      navigate('/admin/products');
     } catch (err: any) {
       console.error('Error saving product:', err);
-      setError(err.message || 'An error occurred saving the product');
+      setError(err?.message || 'Unable to save product.');
       setIsSaving(false);
     }
   };
 
-  if (isLoading) return <div className="p-8">Loading...</div>;
+  if (isLoading) return <div className="p-8 text-sm text-ink-muted">Loading product...</div>;
 
   return (
-    <div>
-      <div className="mb-8">
+    <div className="space-y-8 pb-20">
+      <div>
         <Link
-          to="/admin/store"
+          to="/admin/products"
           className="inline-flex items-center gap-2 text-sm text-ink-muted hover:text-ink mb-4"
         >
-          <ArrowLeft size={16} /> Back to Store
+          <ArrowLeft size={16} /> Back to Products
         </Link>
         <h1 className="font-serif text-3xl text-ink">
           {isEditing ? 'Edit Product' : 'Add New Product'}
@@ -161,16 +171,14 @@ export default function AdminProductForm() {
       </div>
 
       {error && (
-        <div className="mb-6 p-4 bg-red-50 text-red-600 rounded-xl text-sm border border-red-100">
+        <div className="p-4 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm">
           {error}
         </div>
       )}
 
       <form onSubmit={handleSubmit} className="space-y-8">
         <div className="bg-surface p-6 md:p-8 rounded-2xl border border-border-subtle space-y-6">
-          <h2 className="font-serif text-xl border-b border-border-subtle pb-4 mb-4">
-            Basic Details
-          </h2>
+          <h2 className="font-serif text-xl border-b border-border-subtle pb-4">Basic Details</h2>
 
           <div className="grid md:grid-cols-2 gap-6">
             <div className="md:col-span-2">
@@ -178,58 +186,43 @@ export default function AdminProductForm() {
               <input
                 required
                 name="title"
+                maxLength={300}
                 value={formData.title || ''}
-                onChange={handleInputChange}
-                className="w-full px-4 py-3 bg-zinc-50 border border-border-subtle rounded-xl focus:ring-2 focus:ring-ink outline-none"
+                onChange={handleChange}
+                placeholder="e.g. Heritage of Grace — SATB Choral Score"
+                className="w-full px-4 py-3 bg-zinc-50 border border-border-subtle rounded-xl focus:ring-2 focus:ring-ink outline-none text-sm"
               />
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-ink mb-2">Category *</label>
+              <label className="block text-sm font-medium text-ink mb-2">Category</label>
               <select
                 name="category"
                 value={formData.category || PRODUCT_CATEGORIES[0]}
-                onChange={handleInputChange}
-                className="w-full px-4 py-3 bg-zinc-50 border border-border-subtle rounded-xl focus:ring-2 focus:ring-ink outline-none"
+                onChange={handleChange}
+                className="w-full px-4 py-3 bg-zinc-50 border border-border-subtle rounded-xl focus:ring-2 focus:ring-ink outline-none text-sm"
               >
-                {PRODUCT_CATEGORIES.map((c) => (
-                  <option key={c} value={c}>
-                    {c}
+                {PRODUCT_CATEGORIES.map((cat) => (
+                  <option key={cat} value={cat}>
+                    {cat}
                   </option>
                 ))}
               </select>
             </div>
 
-            <div className="md:col-span-2">
-              <FileUpload
-                label="Cover Image"
-                value={formData.coverImageUrl || ''}
-                onChange={(url) => setFormData((prev) => ({ ...prev, coverImageUrl: url }))}
-                folder="public/products"
-                placeholder="https://... or upload product cover"
-                helpText="Upload an image from your device or paste an image URL. Visible on store catalog."
-              />
+            <div>
+              <label className="block text-sm font-medium text-ink mb-2">Fulfillment Type</label>
+              <select
+                name="fulfillmentType"
+                value={formData.fulfillmentType || 'digital'}
+                onChange={handleChange}
+                className="w-full px-4 py-3 bg-zinc-50 border border-border-subtle rounded-xl focus:ring-2 focus:ring-ink outline-none text-sm"
+              >
+                <option value="digital">Digital Download</option>
+                <option value="physical">Physical Print / Ship</option>
+              </select>
             </div>
 
-            <div className="md:col-span-2">
-              <label className="block text-sm font-medium text-ink mb-2">Description</label>
-              <textarea
-                name="description"
-                rows={4}
-                value={formData.description || ''}
-                onChange={handleInputChange}
-                className="w-full px-4 py-3 bg-zinc-50 border border-border-subtle rounded-xl focus:ring-2 focus:ring-ink outline-none resize-none"
-              />
-            </div>
-          </div>
-        </div>
-
-        <div className="bg-surface p-6 md:p-8 rounded-2xl border border-border-subtle space-y-6">
-          <h2 className="font-serif text-xl border-b border-border-subtle pb-4 mb-4">
-            Pricing & Digital Delivery
-          </h2>
-
-          <div className="grid md:grid-cols-2 gap-6">
             <div>
               <label className="block text-sm font-medium text-ink mb-2">Price *</label>
               <input
@@ -238,9 +231,9 @@ export default function AdminProductForm() {
                 step="0.01"
                 min="0"
                 name="price"
-                value={formData.price !== undefined ? formData.price : 0}
-                onChange={handleInputChange}
-                className="w-full px-4 py-3 bg-zinc-50 border border-border-subtle rounded-xl focus:ring-2 focus:ring-ink outline-none"
+                value={formData.price ?? 0}
+                onChange={handleChange}
+                className="w-full px-4 py-3 bg-zinc-50 border border-border-subtle rounded-xl focus:ring-2 focus:ring-ink outline-none text-sm tabular-nums"
               />
             </div>
 
@@ -248,173 +241,171 @@ export default function AdminProductForm() {
               <label className="block text-sm font-medium text-ink mb-2">Currency</label>
               <select
                 name="currency"
-                value={formData.currency || 'USD'}
-                onChange={handleInputChange}
-                className="w-full px-4 py-3 bg-zinc-50 border border-border-subtle rounded-xl focus:ring-2 focus:ring-ink outline-none"
+                value={formData.currency || 'NGN'}
+                onChange={handleChange}
+                className="w-full px-4 py-3 bg-zinc-50 border border-border-subtle rounded-xl focus:ring-2 focus:ring-ink outline-none text-sm"
               >
+                <option value="NGN">NGN (₦) — Recommended for Paystack</option>
                 <option value="USD">USD ($)</option>
                 <option value="GBP">GBP (£)</option>
                 <option value="EUR">EUR (€)</option>
-                <option value="NGN">NGN (₦)</option>
               </select>
             </div>
 
-            <div className="md:col-span-2">
-              <label className="block text-sm font-medium text-ink mb-2">Preview URL (Optional)</label>
-              <p className="text-xs text-ink-muted mb-2 font-light">
-                A link to a preview audio snippet or sample PDF.
-              </p>
+            <div>
+              <label className="block text-sm font-medium text-ink mb-2">SKU</label>
               <input
-                name="previewUrl"
-                value={formData.previewUrl || ''}
-                onChange={handleInputChange}
-                placeholder="https://..."
-                className="w-full px-4 py-3 bg-zinc-50 border border-border-subtle rounded-xl focus:ring-2 focus:ring-ink outline-none"
+                name="sku"
+                maxLength={64}
+                value={formData.sku || ''}
+                onChange={handleChange}
+                placeholder="e.g. MB-SC-001"
+                className="w-full px-4 py-3 bg-zinc-50 border border-border-subtle rounded-xl focus:ring-2 focus:ring-ink outline-none text-sm font-mono"
               />
             </div>
 
-            <div className="md:col-span-2">
-              <label className="block text-sm font-medium text-ink mb-2">Selar Payment URL</label>
-              <p className="text-xs text-ink-muted mb-2 font-light">
-                Direct checkout link for this product on Selar (e.g., https://selar.co/m/product-name)
-              </p>
+            <div>
+              <label className="block text-sm font-medium text-ink mb-2">Inventory Stock</label>
               <input
-                name="selarPaymentUrl"
-                value={formData.selarPaymentUrl || ''}
-                onChange={handleInputChange}
-                placeholder="https://selar.co/m/..."
-                className="w-full px-4 py-3 bg-zinc-50 border border-border-subtle rounded-xl focus:ring-2 focus:ring-ink outline-none"
+                type="number"
+                min="0"
+                name="stock"
+                value={formData.stock ?? 0}
+                onChange={handleChange}
+                className="w-full px-4 py-3 bg-zinc-50 border border-border-subtle rounded-xl focus:ring-2 focus:ring-ink outline-none text-sm tabular-nums"
               />
             </div>
 
             <div className="md:col-span-2">
-              <FileUpload
-                label="Secure Digital Asset File (PDF, ZIP, Audio, Stems)"
-                value={formData.storagePath || ''}
-                onChange={(url) => setFormData((prev) => ({ ...prev, storagePath: url }))}
-                folder="digital_products"
-                accept="*"
-                placeholder="digital_products/... or upload master file"
-                helpText="Upload the deliverable digital product file to cloud storage or specify path."
+              <label className="block text-sm font-medium text-ink mb-2">Description</label>
+              <textarea
+                name="description"
+                rows={4}
+                maxLength={8000}
+                value={formData.description || ''}
+                onChange={handleChange}
+                placeholder="Describe the edition, contents, licensing, or shipping details..."
+                className="w-full px-4 py-3 bg-zinc-50 border border-border-subtle rounded-xl focus:ring-2 focus:ring-ink outline-none text-sm"
               />
             </div>
           </div>
         </div>
 
         <div className="bg-surface p-6 md:p-8 rounded-2xl border border-border-subtle space-y-6">
-          <div className="flex items-center justify-between border-b border-border-subtle pb-4 mb-4">
-            <h2 className="font-serif text-xl">Metadata (Specs)</h2>
-            <button
-              type="button"
-              onClick={handleAddMetadata}
-              className="text-xs font-semibold uppercase tracking-widest text-ink hover:text-ink-muted flex items-center gap-1"
-            >
-              <Plus size={14} /> Add Stat
-            </button>
-          </div>
-
-          <div className="space-y-3">
-            {metadataEntries.length === 0 && (
-              <p className="text-sm text-ink-muted font-light italic">
-                No metadata added yet. (e.g. Format: PDF, Pages: 42)
-              </p>
-            )}
-            {metadataEntries.map((entry, idx) => (
-              <div key={idx} className="flex gap-4 items-start">
-                <input
-                  placeholder="Key (e.g. Format)"
-                  value={entry.key}
-                  onChange={(e) => handleUpdateMetadata(idx, 'key', e.target.value)}
-                  className="w-1/3 px-4 py-3 bg-zinc-50 border border-border-subtle rounded-xl focus:ring-2 focus:ring-ink outline-none text-sm"
-                />
-                <input
-                  placeholder="Value (e.g. MP3 / 320kbps)"
-                  value={entry.value}
-                  onChange={(e) => handleUpdateMetadata(idx, 'value', e.target.value)}
-                  className="flex-1 px-4 py-3 bg-zinc-50 border border-border-subtle rounded-xl focus:ring-2 focus:ring-ink outline-none text-sm"
-                />
-                <button
-                  type="button"
-                  onClick={() => handleRemoveMetadata(idx)}
-                  className="p-3 text-red-500 hover:bg-red-50 rounded-xl transition-colors"
-                >
-                  <Trash2 size={18} />
-                </button>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        <div className="bg-surface p-6 md:p-8 rounded-2xl border border-border-subtle space-y-6">
-          <div className="flex items-center justify-between border-b border-border-subtle pb-4 mb-4">
-            <h2 className="font-serif text-xl">Key Features / Table of Contents</h2>
-            <button
-              type="button"
-              onClick={handleAddFeature}
-              className="text-xs font-semibold uppercase tracking-widest text-ink hover:text-ink-muted flex items-center gap-1"
-            >
-              <Plus size={14} /> Add Feature
-            </button>
-          </div>
-
-          <div className="space-y-3">
-            {formData.features?.length === 0 && (
-              <p className="text-sm text-ink-muted font-light italic">No features added yet.</p>
-            )}
-            {formData.features?.map((feature, idx) => (
-              <div key={idx} className="flex gap-4 items-start">
-                <input
-                  placeholder="e.g. 50+ Pages of advanced theory"
-                  value={feature}
-                  onChange={(e) => handleUpdateFeature(idx, e.target.value)}
-                  className="flex-1 px-4 py-3 bg-zinc-50 border border-border-subtle rounded-xl focus:ring-2 focus:ring-ink outline-none text-sm"
-                />
-                <button
-                  type="button"
-                  onClick={() => handleRemoveFeature(idx)}
-                  className="p-3 text-red-500 hover:bg-red-50 rounded-xl transition-colors"
-                >
-                  <Trash2 size={18} />
-                </button>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        <div className="bg-surface p-6 md:p-8 rounded-2xl border border-border-subtle space-y-6">
-          <h2 className="font-serif text-xl border-b border-border-subtle pb-4 mb-4">
-            Publication Status
+          <h2 className="font-serif text-xl border-b border-border-subtle pb-4">
+            Media &amp; Delivery Files
           </h2>
+
+          <FileUpload
+            label="Cover Image"
+            value={formData.coverImageUrl || ''}
+            onChange={(url) => setFormData((prev) => ({ ...prev, coverImageUrl: url }))}
+            folder="public/products"
+            placeholder="https://... or upload product photo"
+            helpText="Displayed on the Shop grid, Product Detail page, and Cart Drawer."
+          />
 
           <div className="grid md:grid-cols-2 gap-6">
             <div>
-              <label className="block text-sm font-medium text-ink mb-2">Status</label>
-              <select
-                name="status"
-                value={formData.status || 'active'}
-                onChange={handleInputChange}
-                className="w-full px-4 py-3 bg-zinc-50 border border-border-subtle rounded-xl focus:ring-2 focus:ring-ink outline-none"
-              >
-                <option value="active">Active (Visible in Store)</option>
-                <option value="draft">Draft (Hidden)</option>
-              </select>
+              <label className="block text-sm font-medium text-ink mb-2">Sample Preview URL</label>
+              <input
+                name="previewUrl"
+                maxLength={1000}
+                value={formData.previewUrl || ''}
+                onChange={handleChange}
+                placeholder="https://..."
+                className="w-full px-4 py-3 bg-zinc-50 border border-border-subtle rounded-xl focus:ring-2 focus:ring-ink outline-none text-sm"
+              />
             </div>
+            <div>
+              <label className="block text-sm font-medium text-ink mb-2">
+                Secure Storage Path (optional)
+              </label>
+              <input
+                name="storagePath"
+                maxLength={500}
+                value={formData.storagePath || ''}
+                onChange={handleChange}
+                placeholder="private/products/score.pdf"
+                className="w-full px-4 py-3 bg-zinc-50 border border-border-subtle rounded-xl focus:ring-2 focus:ring-ink outline-none text-sm font-mono"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium text-ink mb-2">Included Features</label>
+            <div className="flex gap-3 mb-3">
+              <input
+                type="text"
+                value={newFeature}
+                onChange={(e) => setNewFeature(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') {
+                    e.preventDefault();
+                    handleAddFeature();
+                  }
+                }}
+                placeholder="e.g. Print-ready PDF full score (SATB)"
+                className="flex-1 px-4 py-2.5 bg-zinc-50 border border-border-subtle rounded-xl focus:ring-2 focus:ring-ink outline-none text-sm"
+              />
+              <button
+                type="button"
+                onClick={handleAddFeature}
+                className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-ink text-canvas text-xs font-medium hover:bg-zinc-800 transition-colors"
+              >
+                <Plus size={14} /> Add
+              </button>
+            </div>
+            <ul className="space-y-2">
+              {(formData.features || []).map((feat, idx) => (
+                <li
+                  key={idx}
+                  className="flex items-center justify-between gap-3 px-4 py-2.5 rounded-xl bg-zinc-50 border border-border-subtle text-sm"
+                >
+                  <span className="text-ink">{feat}</span>
+                  <button
+                    type="button"
+                    onClick={() => handleRemoveFeature(idx)}
+                    className="text-ink-muted hover:text-red-600 transition-colors"
+                    aria-label="Remove feature"
+                  >
+                    <Trash2 size={15} />
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+
+        <div className="bg-surface p-6 md:p-8 rounded-2xl border border-border-subtle space-y-4">
+          <h2 className="font-serif text-xl border-b border-border-subtle pb-4">Visibility</h2>
+          <div className="max-w-xs">
+            <label className="block text-sm font-medium text-ink mb-2">Listing Status</label>
+            <select
+              name="status"
+              value={formData.status || 'active'}
+              onChange={handleChange}
+              className="w-full px-4 py-3 bg-zinc-50 border border-border-subtle rounded-xl focus:ring-2 focus:ring-ink outline-none text-sm"
+            >
+              <option value="active">Active (Visible in Shop)</option>
+              <option value="draft">Draft (Hidden)</option>
+            </select>
           </div>
         </div>
 
         <div className="flex justify-end gap-4">
           <Link
-            to="/admin/store"
-            className="px-6 py-3 rounded-full font-medium text-ink hover:bg-zinc-100 transition-colors"
+            to="/admin/products"
+            className="px-6 py-3 rounded-full font-medium text-sm text-ink hover:bg-zinc-100 transition-colors"
           >
             Cancel
           </Link>
           <button
             type="submit"
             disabled={isSaving}
-            className="bg-ink text-canvas px-8 py-3 rounded-full font-medium hover:bg-zinc-800 transition-colors disabled:opacity-50"
+            className="bg-ink text-canvas px-8 py-3 rounded-full font-medium text-sm hover:bg-zinc-800 transition-colors disabled:opacity-50"
           >
-            {isSaving ? 'Saving...' : 'Save Product'}
+            {isSaving ? 'Saving...' : isEditing ? 'Save Changes' : 'Create Product'}
           </button>
         </div>
       </form>

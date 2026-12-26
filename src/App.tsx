@@ -3,59 +3,68 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { Suspense, lazy } from 'react';
+import { Suspense, lazy, type ComponentType } from 'react';
 import { Routes, Route } from 'react-router-dom';
 import RootLayout from './layouts/RootLayout';
 import AdminLayout from './layouts/AdminLayout';
 import AdminDashboard from './pages/admin/AdminDashboard';
 import GlobalSkeleton from './components/GlobalSkeleton';
-const Home = lazy(() => import('./pages/Home'));
-const About = lazy(() => import('./pages/About'));
-const Works = lazy(() => import('./pages/Works'));
-const WorkDetail = lazy(() => import('./pages/WorkDetail'));
-const Services = lazy(() => import('./pages/Services'));
-const Store = lazy(() => import('./pages/Store'));
-const ProductDetail = lazy(() => import('./pages/ProductDetail'));
-const Media = lazy(() => import('./pages/Media'));
-const Contact = lazy(() => import('./pages/Contact'));
+import ErrorBoundary from './components/ErrorBoundary';
 
-const Cart = lazy(() => import('./pages/Cart'));
-const Checkout = lazy(() => import('./pages/Checkout'));
-const OrderStatus = lazy(() => import('./pages/OrderStatus'));
-const Legal = lazy(() => import('./pages/Legal'));
+import Home from './pages/Home';
+import About from './pages/About';
+import Works from './pages/Works';
+import WorkDetail from './pages/WorkDetail';
+import Services from './pages/Services';
+import Media from './pages/Media';
+import Contact from './pages/Contact';
+import Legal from './pages/Legal';
+import Shop from './pages/Shop';
+import ShopProductDetail from './pages/ShopProductDetail';
+import Checkout from './pages/Checkout';
+import OrderConfirmation from './pages/OrderConfirmation';
 
+function lazyWithRetry<T extends ComponentType<any>>(
+  importer: () => Promise<{ default: T }>
+) {
+  return lazy(async () => {
+    try {
+      return await importer();
+    } catch {
+      return await importer();
+    }
+  });
+}
 
-const AdminWorks = lazy(() => import('./pages/admin/AdminWorks'));
-const AdminWorkForm = lazy(() => import('./pages/admin/AdminWorkForm'));
-const AdminStore = lazy(() => import('./pages/admin/AdminStore'));
-const AdminProductForm = lazy(() => import('./pages/admin/AdminProductForm'));
-const AdminOrders = lazy(() => import('./pages/admin/AdminOrders'));
-const AdminServices = lazy(() => import('./pages/admin/AdminServices'));
-const AdminServiceForm = lazy(() => import('./pages/admin/AdminServiceForm'));
-
-const AdminQuotes = lazy(() => import('./pages/admin/AdminQuotes'));
-const AdminQuoteDetail = lazy(() => import('./pages/admin/AdminQuoteDetail'));
-const GenericAdminList = lazy(() => import('./pages/admin/GenericAdminList'));
+const AdminWorks = lazyWithRetry(() => import('./pages/admin/AdminWorks'));
+const AdminWorkForm = lazyWithRetry(() => import('./pages/admin/AdminWorkForm'));
+const AdminServices = lazyWithRetry(() => import('./pages/admin/AdminServices'));
+const AdminServiceForm = lazyWithRetry(() => import('./pages/admin/AdminServiceForm'));
+const AdminQuotes = lazyWithRetry(() => import('./pages/admin/AdminQuotes'));
+const AdminQuoteDetail = lazyWithRetry(() => import('./pages/admin/AdminQuoteDetail'));
+const AdminProducts = lazyWithRetry(() => import('./pages/admin/AdminProducts'));
+const AdminProductForm = lazyWithRetry(() => import('./pages/admin/AdminProductForm'));
+const AdminOrders = lazyWithRetry(() => import('./pages/admin/AdminOrders'));
+const GenericAdminList = lazyWithRetry(() => import('./pages/admin/GenericAdminList'));
 
 
 function App() {
   return (
-    <Suspense fallback={<GlobalSkeleton />}>
-      <Routes>
+    <ErrorBoundary>
+      <Suspense fallback={<GlobalSkeleton />}>
+        <Routes>
       <Route path="/" element={<RootLayout />}>
         <Route index element={<Home />} />
         <Route path="about" element={<About />} />
         <Route path="works" element={<Works />} />
         <Route path="works/:id" element={<WorkDetail />} />
         <Route path="services" element={<Services />} />
-        <Route path="store" element={<Store />} />
-        <Route path="store/:id" element={<ProductDetail />} />
+        <Route path="shop" element={<Shop />} />
+        <Route path="shop/:id" element={<ShopProductDetail />} />
+        <Route path="checkout" element={<Checkout />} />
+        <Route path="shop/order/:orderId" element={<OrderConfirmation />} />
         <Route path="media" element={<Media />} />
         <Route path="contact" element={<Contact />} />
-
-        <Route path="cart" element={<Cart />} />
-        <Route path="checkout" element={<Checkout />} />
-        <Route path="order-status/:id" element={<OrderStatus />} />
         <Route path="legal/:type" element={<Legal />} />
         <Route path="legal" element={<Legal />} />
 
@@ -66,17 +75,15 @@ function App() {
         <Route path="works" element={<AdminWorks />} />
         <Route path="works/new" element={<AdminWorkForm />} />
         <Route path="works/:id/edit" element={<AdminWorkForm />} />
-        
-        <Route path="store" element={<AdminStore />} />
-        <Route path="store/new" element={<AdminProductForm />} />
-        
-        <Route path="store/:id/edit" element={<AdminProductForm />} />
-        <Route path="orders" element={<AdminOrders />} />
-
 
         <Route path="services" element={<AdminServices />} />
         <Route path="services/new" element={<AdminServiceForm />} />
         <Route path="services/:id/edit" element={<AdminServiceForm />} />
+
+        <Route path="products" element={<AdminProducts />} />
+        <Route path="products/new" element={<AdminProductForm />} />
+        <Route path="products/:id/edit" element={<AdminProductForm />} />
+        <Route path="orders" element={<AdminOrders />} />
         
         <Route path="quotes" element={<AdminQuotes />} />
         <Route path="quotes/:id" element={<AdminQuoteDetail />} />
@@ -91,8 +98,8 @@ function App() {
         {/* Portfolio */}
         <Route path="projects" element={<GenericAdminList collectionName="projects" title="Projects" description="Manage ongoing and past projects." fields={[{name:'title',label:'Project Name',type:'text',required:true},{name:'description',label:'Description',type:'textarea'},{name:'status',label:'Status',type:'status'}]} />} />
         
-        {/* Commerce Extras */}
-        <Route path="categories" element={<GenericAdminList collectionName="categories" title="Categories" description="Manage product and portfolio categories." fields={[{name:'name',label:'Category Name',type:'text',required:true},{name:'type',label:'Type (Store/Portfolio)',type:'text'},{name:'status',label:'Status',type:'status'}]} />} />
+        {/* Categories & Assets */}
+        <Route path="categories" element={<GenericAdminList collectionName="categories" title="Categories" description="Manage portfolio categories." fields={[{name:'name',label:'Category Name',type:'text',required:true},{name:'type',label:'Type',type:'text'},{name:'status',label:'Status',type:'status'}]} />} />
         <Route path="digital-assets" element={<GenericAdminList collectionName="digitalAssets" title="Digital Assets" description="Manage direct secure file references." fields={[{name:'title',label:'Asset Name',type:'text',required:true},{name:'storagePath',label:'Storage Path',type:'text',required:true},{name:'status',label:'Status',type:'status'}]} />} />
         <Route path="customers" element={<GenericAdminList collectionName="customers" title="Customers" description="View customer records." fields={[{name:'name',label:'Name',type:'text',required:true},{name:'email',label:'Email',type:'text',required:true},{name:'notes',label:'Notes',type:'textarea'}]} />} />
         
@@ -107,8 +114,9 @@ function App() {
         <Route path="logs" element={<GenericAdminList collectionName="systemLogs" title="System Logs" description="View application logs." fields={[{name:'action',label:'Action',type:'text'},{name:'user',label:'User',type:'text'},{name:'details',label:'Details',type:'text'}]} />} />
 
       </Route>
-    </Routes>
-    </Suspense>
+        </Routes>
+      </Suspense>
+    </ErrorBoundary>
   );
 }
 

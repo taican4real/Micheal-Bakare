@@ -5,7 +5,7 @@
       "description": "Administrator accounts",
       "type": "object",
       "properties": {
-        "email": { "type": "string" },
+        "email": { "type": "string", "maxLength": 150 },
         "role": { "type": "string", "enum": ["admin"] },
         "createdAt": { "type": "string", "format": "date-time" }
       },
@@ -13,14 +13,34 @@
     },
     "PortfolioItem": {
       "title": "PortfolioItem",
-      "description": "Works and legacy archive items",
+      "description": "Works, publications, and legacy archive items",
       "type": "object",
       "properties": {
-        "title": { "type": "string", "maxLength": 200 },
+        "title": { "type": "string", "maxLength": 300 },
         "description": { "type": "string" },
-        "imageUrl": { "type": "string" },
-        "category": { "type": "string" },
-        "featured": { "type": "boolean" },
+        "year": { "type": "string" },
+        "category": { "type": "string", "maxLength": 120 },
+        "role": { "type": "string" },
+        "collaborators": { "type": "string" },
+        "coverImageUrl": { "type": "string" },
+        "videoUrl": { "type": "string" },
+        "audioMetadata": { "type": "string" },
+        "status": { "type": "string", "enum": ["published", "draft"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "category"]
+    },
+    "Service": {
+      "title": "Service",
+      "description": "Professional music education, choral, and consulting services",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "maxLength": 300 },
+        "description": { "type": "string" },
+        "category": { "type": "string", "maxLength": 120 },
+        "coverImageUrl": { "type": "string" },
+        "status": { "type": "string", "enum": ["active", "inactive"] },
         "createdAt": { "type": "string", "format": "date-time" },
         "updatedAt": { "type": "string", "format": "date-time" }
       },
@@ -28,19 +48,52 @@
     },
     "Product": {
       "title": "Product",
-      "description": "Digital storefront items",
+      "description": "Mini e-commerce catalog items (digital scores, books, guides, recordings)",
       "type": "object",
       "properties": {
-        "title": { "type": "string", "maxLength": 200 },
-        "description": { "type": "string" },
+        "title": { "type": "string", "maxLength": 300 },
+        "description": { "type": "string", "maxLength": 8000 },
         "price": { "type": "number" },
         "currency": { "type": "string", "enum": ["USD", "NGN", "GBP", "EUR"] },
-        "imageUrl": { "type": "string" },
-        "downloadUrl": { "type": "string" },
-        "isActive": { "type": "boolean" },
-        "createdAt": { "type": "string", "format": "date-time" }
+        "category": { "type": "string", "maxLength": 120 },
+        "coverImageUrl": { "type": "string", "maxLength": 1000 },
+        "fulfillmentType": { "type": "string", "enum": ["digital", "physical"] },
+        "sku": { "type": "string", "maxLength": 64 },
+        "stock": { "type": "number" },
+        "features": { "type": "array" },
+        "previewUrl": { "type": "string", "maxLength": 1000 },
+        "downloadUrl": { "type": "string", "maxLength": 1000 },
+        "selarPaymentUrl": { "type": "string", "maxLength": 1000 },
+        "storagePath": { "type": "string", "maxLength": 500 },
+        "status": { "type": "string", "enum": ["active", "draft"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
       },
       "required": ["title", "price", "currency"]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "Customer e-commerce orders settled via Paystack",
+      "type": "object",
+      "properties": {
+        "customerName": { "type": "string", "maxLength": 150 },
+        "customerEmail": { "type": "string", "maxLength": 150 },
+        "customerPhone": { "type": "string", "maxLength": 40 },
+        "shippingAddress": { "type": "string", "maxLength": 500 },
+        "items": { "type": "array" },
+        "totalAmount": { "type": "number" },
+        "currency": { "type": "string", "enum": ["USD", "NGN", "GBP", "EUR"] },
+        "status": { "type": "string", "enum": ["PENDING", "PAID", "COMPLETED", "CANCELLED"] },
+        "paymentProvider": { "type": "string", "enum": ["paystack", "manual"] },
+        "paymentReference": { "type": "string", "maxLength": 128 },
+        "paymentStatus": { "type": "string", "enum": ["UNPAID", "PAID", "FAILED", "REFUNDED"] },
+        "paymentChannel": { "type": "string", "maxLength": 64 },
+        "paidAt": { "type": "string", "maxLength": 64 },
+        "accessKey": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["customerName", "customerEmail", "items", "totalAmount", "currency", "status", "accessKey", "createdAt", "updatedAt"]
     },
     "QuoteRequest": {
       "title": "QuoteRequest",
@@ -49,12 +102,41 @@
       "properties": {
         "name": { "type": "string", "maxLength": 150 },
         "email": { "type": "string", "maxLength": 150 },
-        "serviceType": { "type": "string", "maxLength": 150 },
-        "details": { "type": "string", "maxLength": 2000 },
-        "status": { "type": "string", "enum": ["pending", "reviewed", "replied"] },
-        "createdAt": { "type": "string", "format": "date-time" }
+        "phone": { "type": "string", "maxLength": 60 },
+        "organisation": { "type": "string", "maxLength": 200 },
+        "service": { "type": "string", "maxLength": 200 },
+        "projectDescription": { "type": "string", "maxLength": 5000 },
+        "preferredDate": { "type": "string", "maxLength": 120 },
+        "budgetRange": { "type": "string", "maxLength": 120 },
+        "location": { "type": "string", "maxLength": 200 },
+        "additionalRequirements": { "type": "string", "maxLength": 3000 },
+        "fileUploadUrl": { "type": "string", "maxLength": 1000 },
+        "status": { "type": "string", "enum": ["NEW", "REVIEWING", "CONTACTED", "QUOTED", "ACCEPTED", "DECLINED", "COMPLETED", "CANCELLED"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
       },
-      "required": ["name", "email", "serviceType", "details", "status"]
+      "required": ["name", "email", "service", "projectDescription", "status", "createdAt", "updatedAt"]
+    },
+    "Subscriber": {
+      "title": "Subscriber",
+      "description": "Newsletter email subscribers",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "maxLength": 150 },
+        "subscribedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["email", "subscribedAt"]
+    },
+    "GenericContent": {
+      "title": "GenericContent",
+      "description": "Flexible CMS records managed through the admin portal",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "status": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      }
     }
   },
   "firestore": {
@@ -64,15 +146,48 @@
     },
     "portfolio/{itemId}": {
       "schema": { "$ref": "#/entities/PortfolioItem" },
-      "description": "Portfolio works"
+      "description": "Portfolio works and publications"
+    },
+    "services/{itemId}": {
+      "schema": { "$ref": "#/entities/Service" },
+      "description": "Professional services"
     },
     "products/{productId}": {
       "schema": { "$ref": "#/entities/Product" },
       "description": "Digital products for sale"
     },
+    "orders/{orderId}": {
+      "schema": { "$ref": "#/entities/Order" },
+      "description": "Customer digital store orders"
+    },
+    "orders/{orderId}/downloads/{downloadId}": {
+      "schema": { "$ref": "#/entities/GenericContent" },
+      "description": "Server-side download audit logs"
+    },
     "quotes/{quoteId}": {
       "schema": { "$ref": "#/entities/QuoteRequest" },
-      "description": "Inbound quote requests"
-    }
+      "description": "Inbound quote and commission requests"
+    },
+    "subscribers/{subscriberId}": {
+      "schema": { "$ref": "#/entities/Subscriber" },
+      "description": "Newsletter subscribers"
+    },
+    "biography/{id}": { "schema": { "$ref": "#/entities/GenericContent" }, "description": "Biography sections" },
+    "career/{id}": { "schema": { "$ref": "#/entities/GenericContent" }, "description": "Career timeline entries" },
+    "achievements/{id}": { "schema": { "$ref": "#/entities/GenericContent" }, "description": "Awards and honors" },
+    "legacy/{id}": { "schema": { "$ref": "#/entities/GenericContent" }, "description": "Legacy records" },
+    "projects/{id}": { "schema": { "$ref": "#/entities/GenericContent" }, "description": "Ongoing and past projects" },
+    "categories/{id}": { "schema": { "$ref": "#/entities/GenericContent" }, "description": "Store and portfolio categories" },
+    "digitalAssets/{id}": { "schema": { "$ref": "#/entities/GenericContent" }, "description": "Digital asset metadata" },
+    "media/{id}": { "schema": { "$ref": "#/entities/GenericContent" }, "description": "Media library items" },
+    "testimonials/{id}": { "schema": { "$ref": "#/entities/GenericContent" }, "description": "Testimonials and research highlights" },
+    "seo/{id}": { "schema": { "$ref": "#/entities/GenericContent" }, "description": "SEO metadata entries" },
+    "socialLinks/{id}": { "schema": { "$ref": "#/entities/GenericContent" }, "description": "Social and academic profile links" },
+    "settings/{id}": { "schema": { "$ref": "#/entities/GenericContent" }, "description": "Global site settings" },
+    "timelineEvents/{id}": { "schema": { "$ref": "#/entities/GenericContent" }, "description": "Timeline events" },
+    "customers/{id}": { "schema": { "$ref": "#/entities/GenericContent" }, "description": "Admin-only customer records" },
+    "analytics/{id}": { "schema": { "$ref": "#/entities/GenericContent" }, "description": "Admin-only analytics entries" },
+    "systemLogs/{id}": { "schema": { "$ref": "#/entities/GenericContent" }, "description": "Admin-only system logs" },
+    "transactions/{id}": { "schema": { "$ref": "#/entities/GenericContent" }, "description": "Server-only payment reconciliation logs" }
   }
 }

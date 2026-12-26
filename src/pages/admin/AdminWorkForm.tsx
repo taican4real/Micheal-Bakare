@@ -205,7 +205,7 @@ export default function AdminWorkForm() {
                 name="collaborators"
                 value={formData.collaborators || ''}
                 onChange={handleInputChange}
-                placeholder="e.g. London Symphony Orchestra"
+                placeholder="e.g. Opeyemi Adeyinka Asaolu, Havilland Chorale"
                 className="w-full px-4 py-3 bg-zinc-50 border border-border-subtle rounded-xl focus:ring-2 focus:ring-ink outline-none"
               />
             </div>

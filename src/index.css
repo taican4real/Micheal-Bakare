@@ -1,32 +1,102 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: "Inter", system-ui, sans-serif;
-  --font-serif: "Playfair Display", Georgia, serif;
-  
-  --color-canvas: #faf9f6; /* Warm off-white */
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-serif: "Playfair Display", Georgia, Cambria, serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --color-canvas: #faf9f6; /* Warm archival parchment */
   --color-surface: #ffffff;
-  --color-ink: #18181b; /* Deep zinc */
+  --color-ink: #151517; /* Deep obsidian-espresso */
   --color-ink-muted: #52525b;
-  --color-border-subtle: #e4e4e7;
+  --color-accent: #8c6d46; /* Restrained aged brass */
+  --color-border-subtle: #e4e2dc;
 }
 
 @layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: var(--color-canvas);
+  }
+
   body {
-    @apply bg-canvas text-ink font-sans antialiased;
+    @apply bg-canvas text-ink font-sans antialiased overflow-x-clip;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+
+  ::selection {
+    background-color: #151517;
+    color: #faf9f6;
+  }
+
+  h1, h2, h3, h4 {
+    text-wrap: balance;
   }
 }
 
-/* Base custom scrollbar for horizontal lists */
+/* Editorial drop cap for monograph prose */
+.editorial-dropcap::first-letter {
+  font-family: var(--font-serif);
+  float: left;
+  font-size: 3.85rem;
+  line-height: 0.85;
+  padding-right: 0.65rem;
+  padding-top: 0.25rem;
+  color: var(--color-ink);
+  font-weight: 500;
+}
+
+/* Hide scrollbars cleanly where desired */
+.hide-scrollbar::-webkit-scrollbar,
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
+}
+.hide-scrollbar,
+.scrollbar-none {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Refined custom scrollbar */
 .custom-scrollbar::-webkit-scrollbar {
-  height: 6px;
+  height: 5px;
+  width: 5px;
 }
 .custom-scrollbar::-webkit-scrollbar-track {
   background: transparent;
 }
 .custom-scrollbar::-webkit-scrollbar-thumb {
-  @apply bg-zinc-200 rounded-full;
+  @apply bg-zinc-300/80 rounded-full;
 }
 .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-  @apply bg-zinc-300;
+  @apply bg-zinc-400;
+}
+
+/* Infinite editorial marquee animation (pauses on hover) */
+@keyframes editorial-marquee {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.animate-editorial-marquee {
+  display: flex;
+  width: max-content;
+  animation: editorial-marquee 42s linear infinite;
+}
+
+.marquee-wrapper:hover .animate-editorial-marquee {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-editorial-marquee {
+    animation: none;
+  }
+  html {
+    scroll-behavior: auto;
+  }
 }

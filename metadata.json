@@ -1,6 +1,6 @@
 {
   "name": "Michael Bakare Digital Experience Platform",
-  "description": "Premium globally accessible digital publishing store, portfolio, and service quotation platform for Michael Bakare.",
+  "description": "Official academic portfolio, choral compositions archive, research publications, and consulting platform for Dr. Micheal Adeleke Bakare (University of Lagos).",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

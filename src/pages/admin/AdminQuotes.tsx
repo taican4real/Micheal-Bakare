@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { db } from '../../lib/firebase';
-import { collection, getDocs, query, orderBy, doc, updateDoc } from 'firebase/firestore';
+import { collection, getDocs, query, orderBy, doc, updateDoc, serverTimestamp } from 'firebase/firestore';
 import { Link } from 'react-router-dom';
 import { ExternalLink, Search } from 'lucide-react';
 import { QuoteRequest, QUOTE_STATUSES, QuoteStatus } from '../../types';
@@ -35,7 +35,7 @@ export default function AdminQuotes() {
   const handleStatusChange = async (id: string, newStatus: QuoteStatus) => {
     try {
       const docRef = doc(db, 'quotes', id);
-      await updateDoc(docRef, { status: newStatus });
+      await updateDoc(docRef, { status: newStatus, updatedAt: serverTimestamp() });
       setQuotes(prev => prev.map(q => q.id === id ? { ...q, status: newStatus } : q));
     } catch (error) {
       console.error("Failed to update status", error);
@@ -46,9 +46,9 @@ export default function AdminQuotes() {
   const filteredQuotes = quotes.filter(quote => {
     const matchesFilter = activeFilter === 'ALL' || quote.status === activeFilter;
     const matchesSearch = !searchQuery || 
-      quote.name.toLowerCase().includes(searchQuery.toLowerCase()) || 
-      quote.email.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      quote.organisation.toLowerCase().includes(searchQuery.toLowerCase());
+      (quote.name || '').toLowerCase().includes(searchQuery.toLowerCase()) || 
+      (quote.email || '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+      (quote.organisation || '').toLowerCase().includes(searchQuery.toLowerCase());
     return matchesFilter && matchesSearch;
   });
 

@@ -2,33 +2,33 @@ import { useEffect, useState } from 'react';
 import { motion } from 'motion/react';
 import { getCountFromServer, collection } from 'firebase/firestore';
 import { db } from '../../lib/firebase';
-import { Music, ShoppingBag, Briefcase, Plus, ArrowUpRight, Activity } from 'lucide-react';
+import { Music, Briefcase, Plus, ArrowUpRight, Activity, ShoppingBag, ReceiptText } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
 export default function AdminDashboard() {
   const [stats, setStats] = useState({
     works: 0,
-    products: 0,
     services: 0,
-    orders: 0
+    products: 0,
+    orders: 0,
   });
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
     const fetchStats = async () => {
       try {
-        const [worksSnap, productsSnap, servicesSnap, ordersSnap] = await Promise.all([
+        const [worksSnap, servicesSnap, productsSnap, ordersSnap] = await Promise.all([
           getCountFromServer(collection(db, 'portfolio')).catch(() => ({ data: () => ({ count: 0 }) })),
-          getCountFromServer(collection(db, 'products')).catch(() => ({ data: () => ({ count: 0 }) })),
           getCountFromServer(collection(db, 'services')).catch(() => ({ data: () => ({ count: 0 }) })),
-          getCountFromServer(collection(db, 'orders')).catch(() => ({ data: () => ({ count: 0 }) }))
+          getCountFromServer(collection(db, 'products')).catch(() => ({ data: () => ({ count: 0 }) })),
+          getCountFromServer(collection(db, 'orders')).catch(() => ({ data: () => ({ count: 0 }) })),
         ]);
 
         setStats({
           works: worksSnap.data().count,
-          products: productsSnap.data().count,
           services: servicesSnap.data().count,
-          orders: ordersSnap.data().count
+          products: productsSnap.data().count,
+          orders: ordersSnap.data().count,
         });
       } catch (error) {
         console.error("Error fetching stats", error);
@@ -43,108 +43,155 @@ export default function AdminDashboard() {
   const easeCurve = [0.22, 1, 0.36, 1];
 
   const quickActions = [
+    { label: 'New Product', icon: ShoppingBag, link: '/admin/products/new' },
+    { label: 'View Orders', icon: ReceiptText, link: '/admin/orders' },
     { label: 'New Work', icon: Music, link: '/admin/works/new' },
-    { label: 'New Product', icon: ShoppingBag, link: '/admin/store/new' },
     { label: 'New Service', icon: Briefcase, link: '/admin/services/new' },
   ];
 
   return (
     <div className="pb-32 w-full max-w-6xl mx-auto">
-      <div className="mb-10">
+      <div className="mb-10 border-b border-border-subtle pb-6">
+        <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-accent mb-2">
+          Studio Console
+        </p>
         <h1 className="font-serif text-4xl text-ink tracking-tight mb-2">Command Center</h1>
-        <p className="text-ink-muted text-lg font-light">Welcome back, Michael. Here is your archive overview.</p>
+        <p className="text-ink-muted text-base font-light">Welcome back, Dr. Micheal Bakare. Here is your archive and storefront overview.</p>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-6 auto-rows-[minmax(180px,auto)]">
+      <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-5 auto-rows-[minmax(175px,auto)]">
         
         {/* Welcome / Primary Bento */}
         <motion.div 
-          initial={{ opacity: 0, y: 20 }}
+          initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, ease: easeCurve }}
-          className="col-span-1 md:col-span-2 lg:col-span-2 row-span-2 bg-ink text-canvas p-8 md:p-10 rounded-[2rem] flex flex-col justify-between relative overflow-hidden group"
+          transition={{ duration: 0.65, ease: easeCurve }}
+          className="col-span-1 md:col-span-2 lg:col-span-2 row-span-2 bg-ink text-canvas p-8 md:p-10 rounded-2xl flex flex-col justify-between relative overflow-hidden"
         >
-          <div className="absolute top-0 right-0 w-64 h-64 bg-zinc-800 rounded-full blur-[100px] -mr-20 -mt-20 opacity-50 group-hover:opacity-70 transition-opacity duration-700" />
           <div className="relative z-10">
-            <h2 className="text-sm uppercase tracking-widest font-semibold text-zinc-400 mb-6 flex items-center gap-2">
-              <Activity size={16} /> Live Status
+            <h2 className="font-mono text-[11px] uppercase tracking-[0.2em] text-zinc-400 mb-6 flex items-center gap-2">
+              <Activity size={14} /> Store &amp; Archive Overview
             </h2>
-            <div className="font-serif text-4xl md:text-5xl leading-tight mb-4">
-              Your digital presence is performing optimally.
+            <div className="font-serif text-3xl md:text-5xl leading-[1.12] mb-4">
+              Archive &amp; storefront in sync.
             </div>
           </div>
           <div className="relative z-10 flex items-center justify-between border-t border-zinc-800 pt-6 mt-8">
-            <p className="text-zinc-400 font-light max-w-sm">
-              You have {stats.works} published works and {stats.products} active products across your public channels.
+            <p className="text-zinc-400 font-light text-sm max-w-md tabular-nums">
+              {stats.works} published works · {stats.services} active services · {stats.products} shop products · {stats.orders} customer orders.
             </p>
           </div>
         </motion.div>
 
         {/* Stat: Portfolio */}
         <motion.div 
-          initial={{ opacity: 0, y: 20 }}
+          initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, delay: 0.1, ease: easeCurve }}
-          className="col-span-1 lg:col-span-1 bg-surface border border-border-subtle p-8 rounded-[2rem] flex flex-col justify-between group hover:border-ink transition-colors"
+          transition={{ duration: 0.65, delay: 0.06, ease: easeCurve }}
+          className="col-span-1 bg-surface border border-border-subtle p-7 rounded-2xl flex flex-col justify-between group hover:border-ink transition-colors"
         >
           <div className="flex items-center justify-between mb-4">
-            <div className="w-12 h-12 bg-zinc-100 rounded-full flex items-center justify-center text-ink group-hover:scale-110 transition-transform duration-500">
-              <Music size={20} />
+            <div className="w-10 h-10 bg-canvas border border-border-subtle rounded-xl flex items-center justify-center text-ink">
+              <Music size={18} />
             </div>
             <Link to="/admin/works" className="text-ink-muted hover:text-ink transition-colors">
-              <ArrowUpRight size={20} />
+              <ArrowUpRight size={18} />
             </Link>
           </div>
           <div>
-            <div className="text-4xl font-serif text-ink mb-1">
-              {isLoading ? '...' : stats.works}
+            <div className="text-4xl font-serif text-ink mb-1 tabular-nums">
+              {isLoading ? '—' : stats.works}
             </div>
-            <div className="text-sm font-semibold tracking-widest uppercase text-ink-muted">Portfolio Works</div>
+            <div className="font-mono text-[10px] tracking-widest uppercase text-ink-muted">Portfolio Works</div>
           </div>
         </motion.div>
 
-        {/* Stat: Products */}
+        {/* Stat: Services */}
         <motion.div 
-          initial={{ opacity: 0, y: 20 }}
+          initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, delay: 0.15, ease: easeCurve }}
-          className="col-span-1 lg:col-span-1 bg-surface border border-border-subtle p-8 rounded-[2rem] flex flex-col justify-between group hover:border-ink transition-colors"
+          transition={{ duration: 0.65, delay: 0.1, ease: easeCurve }}
+          className="col-span-1 bg-surface border border-border-subtle p-7 rounded-2xl flex flex-col justify-between group hover:border-ink transition-colors"
         >
           <div className="flex items-center justify-between mb-4">
-            <div className="w-12 h-12 bg-zinc-100 rounded-full flex items-center justify-center text-ink group-hover:scale-110 transition-transform duration-500">
-              <ShoppingBag size={20} />
+            <div className="w-10 h-10 bg-canvas border border-border-subtle rounded-xl flex items-center justify-center text-ink">
+              <Briefcase size={18} />
             </div>
-            <Link to="/admin/store" className="text-ink-muted hover:text-ink transition-colors">
-              <ArrowUpRight size={20} />
+            <Link to="/admin/services" className="text-ink-muted hover:text-ink transition-colors">
+              <ArrowUpRight size={18} />
             </Link>
           </div>
           <div>
-            <div className="text-4xl font-serif text-ink mb-1">
-              {isLoading ? '...' : stats.products}
+            <div className="text-4xl font-serif text-ink mb-1 tabular-nums">
+              {isLoading ? '—' : stats.services}
             </div>
-            <div className="text-sm font-semibold tracking-widest uppercase text-ink-muted">Store Products</div>
+            <div className="font-mono text-[10px] tracking-widest uppercase text-ink-muted">Active Services</div>
+          </div>
+        </motion.div>
+
+        {/* Stat: Shop Products */}
+        <motion.div 
+          initial={{ opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.65, delay: 0.14, ease: easeCurve }}
+          className="col-span-1 bg-surface border border-border-subtle p-7 rounded-2xl flex flex-col justify-between group hover:border-ink transition-colors"
+        >
+          <div className="flex items-center justify-between mb-4">
+            <div className="w-10 h-10 bg-canvas border border-border-subtle rounded-xl flex items-center justify-center text-ink">
+              <ShoppingBag size={18} />
+            </div>
+            <Link to="/admin/products" className="text-ink-muted hover:text-ink transition-colors">
+              <ArrowUpRight size={18} />
+            </Link>
+          </div>
+          <div>
+            <div className="text-4xl font-serif text-ink mb-1 tabular-nums">
+              {isLoading ? '—' : stats.products}
+            </div>
+            <div className="font-mono text-[10px] tracking-widest uppercase text-ink-muted">Shop Products</div>
+          </div>
+        </motion.div>
+
+        {/* Stat: Orders */}
+        <motion.div 
+          initial={{ opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.65, delay: 0.18, ease: easeCurve }}
+          className="col-span-1 bg-surface border border-border-subtle p-7 rounded-2xl flex flex-col justify-between group hover:border-ink transition-colors"
+        >
+          <div className="flex items-center justify-between mb-4">
+            <div className="w-10 h-10 bg-canvas border border-border-subtle rounded-xl flex items-center justify-center text-ink">
+              <ReceiptText size={18} />
+            </div>
+            <Link to="/admin/orders" className="text-ink-muted hover:text-ink transition-colors">
+              <ArrowUpRight size={18} />
+            </Link>
+          </div>
+          <div>
+            <div className="text-4xl font-serif text-ink mb-1 tabular-nums">
+              {isLoading ? '—' : stats.orders}
+            </div>
+            <div className="font-mono text-[10px] tracking-widest uppercase text-ink-muted">Store Orders</div>
           </div>
         </motion.div>
 
         {/* Quick Actions Bento */}
         <motion.div 
-          initial={{ opacity: 0, y: 20 }}
+          initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, delay: 0.2, ease: easeCurve }}
-          className="col-span-1 md:col-span-2 lg:col-span-2 bg-surface border border-border-subtle p-8 rounded-[2rem]"
+          transition={{ duration: 0.65, delay: 0.22, ease: easeCurve }}
+          className="col-span-1 md:col-span-3 lg:col-span-4 bg-surface border border-border-subtle p-7 rounded-2xl"
         >
-          <h2 className="text-sm uppercase tracking-widest font-semibold text-ink-muted mb-6">Quick Actions</h2>
-          <div className="flex gap-4 overflow-x-auto pb-4 custom-scrollbar">
+          <h2 className="font-mono text-[10px] uppercase tracking-widest text-ink-muted mb-5">Quick Actions</h2>
+          <div className="flex gap-3 overflow-x-auto pb-1 custom-scrollbar">
             {quickActions.map((action, idx) => (
               <Link 
                 key={idx} 
                 to={action.link}
-                className="flex-shrink-0 flex items-center gap-3 bg-zinc-50 border border-border-subtle px-6 py-4 rounded-full hover:border-ink hover:bg-zinc-100 transition-all group"
+                className="flex-shrink-0 flex items-center gap-3 bg-canvas border border-border-subtle px-5 py-3.5 rounded-full hover:border-ink hover:bg-surface transition-all group"
               >
-                <div className="bg-canvas p-2 rounded-full border border-border-subtle group-hover:scale-110 transition-transform">
-                  <Plus size={16} className="text-ink" />
-                </div>
-                <span className="font-medium text-sm text-ink pr-2">{action.label}</span>
+                <Plus size={15} className="text-accent group-hover:scale-110 transition-transform" />
+                <span className="font-medium text-sm text-ink whitespace-nowrap">{action.label}</span>
               </Link>
             ))}
           </div>

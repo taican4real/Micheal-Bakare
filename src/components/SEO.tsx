@@ -12,18 +12,34 @@ interface SEOProps {
 export default function SEO({ title, description, url, type = 'website', image, schema }: SEOProps) {
   const siteUrl = 'https://michaelbakare.com'; // Use a realistic domain for the final product, or the run.app URL.
   const fullUrl = url ? `${siteUrl}${url}` : siteUrl;
-  const imageUrl = image || `${siteUrl}/images/mb-default-og.jpg`; // Fallback image
+  const imageUrl = image || `${siteUrl}/assets/aistudio/Polished_Corporate_Portrait_01f31753.png`; // Fallback image
 
-  // Always include the Person schema for Michael Bakare on every page as the publisher
+  // Always include the Person schema for Dr. Micheal Adeleke Bakare on every page as the publisher
   const baseSchema = {
     "@context": "https://schema.org",
     "@type": "Person",
-    "name": "Michael Bakare",
+    "name": "Micheal Adeleke Bakare",
+    "alternateName": "Michael Bakare",
+    "honorificPrefix": "Dr.",
+    "honorificSuffix": "Ph.D.",
     "url": siteUrl,
-    "jobTitle": ["Composer", "Music Producer", "Music Director", "Pianist"],
+    "image": imageUrl,
+    "jobTitle": ["Music Educator", "Musicologist", "Composer", "Choral Director", "Afro-Classic Pianist"],
+    "affiliation": [
+      {
+        "@type": "CollegeOrUniversity",
+        "name": "University of Lagos",
+        "department": "Department of Music and Sound Production"
+      },
+      {
+        "@type": "EducationalOrganization",
+        "name": "Meadow Hall College of Education"
+      }
+    ],
     "sameAs": [
-      "https://instagram.com/michaelbakare", // Replace with real links later
-      "https://youtube.com/michaelbakare"
+      "https://scholar.google.com/citations?user=nTSKdToAAAAJ&hl=en&citsig=AKLELW9ODPfIuDgr4qTZEROp0OI1",
+      "https://www.researchgate.net/profile/Micheal-Bakare-3",
+      "https://orcid.org/0009-0002-5686-4353"
     ]
   };
 

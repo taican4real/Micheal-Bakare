@@ -1,5 +1,6 @@
 import express from "express";
 import path from "path";
+import crypto from "crypto";
 import { createServer as createViteServer } from "vite";
 import { initializeApp, cert } from 'firebase-admin/app';
 import { getFirestore } from 'firebase-admin/firestore';
@@ -42,17 +43,409 @@ function getDb() {
   }
 }
 
+const PAYSTACK_ALLOWED_CURRENCIES = new Set(['NGN', 'USD', 'GHS', 'ZAR', 'KES', 'GBP', 'EUR']);
+const EMAIL_REGEX = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
+const SAFE_REF_REGEX = /^[a-zA-Z0-9_-]{4,128}$/;
+
+function isSafeCallbackUrl(rawUrl: unknown): string | undefined {
+  if (typeof rawUrl !== 'string' || !rawUrl.trim()) return undefined;
+  try {
+    const parsed = new URL(rawUrl);
+    if (parsed.protocol === 'https:' || parsed.protocol === 'http:') {
+      return parsed.toString();
+    }
+    return undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 async function startServer() {
   const app = express();
   const PORT = 3000;
   
-  app.use(express.json());
+  app.use(express.json({
+    limit: '1mb',
+    verify: (req: any, _res, buf) => {
+      req.rawBody = buf;
+    },
+  }));
   app.use('/audio', express.static(path.join(process.cwd(), 'public/audio')));
   app.use(express.static(path.join(process.cwd(), 'public')));
 
   // API Routes
   app.get("/api/health", (req, res) => {
     res.json({ status: "ok", timestamp: new Date().toISOString() });
+  });
+
+  // Paystack Public Gateway Status (never exposes secret key)
+  app.get("/api/paystack/config", (_req, res) => {
+    const secretKey = process.env.PAYSTACK_SECRET_KEY?.trim() || "";
+    const publicKey = process.env.PAYSTACK_PUBLIC_KEY?.trim() || "";
+    const configured = Boolean(secretKey);
+    const mode = !configured
+      ? "unconfigured"
+      : secretKey.startsWith("sk_live_")
+        ? "live"
+        : "test";
+
+    res.json({
+      configured,
+      publicKeyConfigured: Boolean(publicKey),
+      publicKey: publicKey || null,
+      mode,
+    });
+  });
+
+  // Paystack Transaction Initialization
+  app.post("/api/paystack/initialize", async (req, res) => {
+    const secretKey = process.env.PAYSTACK_SECRET_KEY?.trim();
+    if (!secretKey) {
+      return res.status(503).json({
+        configured: false,
+        error: "Paystack is not configured on the server yet. Add PAYSTACK_SECRET_KEY in Settings → Secrets.",
+      });
+    }
+
+    const { orderId, email, amount, currency, reference, callbackUrl, metadata } = req.body || {};
+
+    if (typeof email !== "string" || !EMAIL_REGEX.test(email.trim())) {
+      return res.status(400).json({ error: "A valid customer email address is required." });
+    }
+
+    let authoritativeAmount = Number(amount);
+    let authoritativeCurrency = typeof currency === "string" ? currency.toUpperCase() : "NGN";
+
+    if (!Number.isFinite(authoritativeAmount) || authoritativeAmount <= 0 || authoritativeAmount > 100000000) {
+      return res.status(400).json({ error: "Invalid payment amount." });
+    }
+
+    if (!PAYSTACK_ALLOWED_CURRENCIES.has(authoritativeCurrency)) {
+      return res.status(400).json({ error: "Unsupported currency for Paystack checkout." });
+    }
+
+    const cleanReference =
+      typeof reference === "string" && SAFE_REF_REGEX.test(reference)
+        ? reference
+        : `MB-${Date.now()}-${crypto.randomBytes(6).toString("hex").toUpperCase()}`;
+
+    // When Firebase Admin is configured, verify authoritative order total & currency from Firestore
+    const firestore = getDb();
+    if (firestore && typeof orderId === "string" && SAFE_REF_REGEX.test(orderId)) {
+      try {
+        const orderSnap = await firestore.collection("orders").doc(orderId).get();
+        if (!orderSnap.exists) {
+          return res.status(404).json({ error: "Order not found." });
+        }
+        const orderData = orderSnap.data();
+        if (orderData.status === "PAID" || orderData.status === "COMPLETED") {
+          return res.status(409).json({ error: "This order has already been paid." });
+        }
+        if (typeof orderData.totalAmount === "number" && orderData.totalAmount > 0) {
+          authoritativeAmount = orderData.totalAmount;
+        }
+        if (typeof orderData.currency === "string" && PAYSTACK_ALLOWED_CURRENCIES.has(orderData.currency.toUpperCase())) {
+          authoritativeCurrency = orderData.currency.toUpperCase();
+        }
+      } catch (dbErr) {
+        console.error("Failed to verify order before Paystack init:", dbErr);
+        return res.status(500).json({ error: "Unable to validate order details." });
+      }
+    }
+
+    const amountInSubunit = Math.round(authoritativeAmount * 100);
+    const safeCallback =
+      isSafeCallbackUrl(callbackUrl) ||
+      isSafeCallbackUrl(process.env.PAYSTACK_CALLBACK_URL);
+
+    const paystackPayload: Record<string, any> = {
+      email: email.trim(),
+      amount: amountInSubunit,
+      currency: authoritativeCurrency,
+      reference: cleanReference,
+      metadata: {
+        orderId: typeof orderId === "string" ? orderId.slice(0, 128) : undefined,
+        customerName:
+          metadata && typeof metadata.customerName === "string"
+            ? metadata.customerName.slice(0, 150)
+            : undefined,
+        itemCount:
+          metadata && Number.isFinite(Number(metadata.itemCount))
+            ? Number(metadata.itemCount)
+            : undefined,
+      },
+    };
+    if (safeCallback) {
+      paystackPayload.callback_url = safeCallback;
+    }
+
+    try {
+      const response = await fetch("https://api.paystack.co/transaction/initialize", {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${secretKey}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(paystackPayload),
+      });
+
+      const data: any = await response.json();
+      if (!response.ok || !data?.status || !data?.data?.authorization_url) {
+        console.error("Paystack initialize failed:", data?.message || response.status);
+        return res.status(502).json({
+          configured: true,
+          error: data?.message || "Paystack could not initialize the transaction.",
+        });
+      }
+
+      return res.json({
+        configured: true,
+        authorizationUrl: data.data.authorization_url,
+        accessCode: data.data.access_code,
+        reference: data.data.reference || cleanReference,
+      });
+    } catch (err) {
+      console.error("Paystack initialize network error:", err);
+      return res.status(502).json({
+        configured: true,
+        error: "Unable to reach Paystack gateway. Please try again.",
+      });
+    }
+  });
+
+  // Paystack Transaction Verification
+  app.post("/api/paystack/verify", async (req, res) => {
+    const secretKey = process.env.PAYSTACK_SECRET_KEY?.trim();
+    if (!secretKey) {
+      return res.status(503).json({
+        verified: false,
+        configured: false,
+        error: "Paystack secret key is not configured on the server.",
+      });
+    }
+
+    const { reference, orderId, expectedAmount, currency } = req.body || {};
+    if (typeof reference !== "string" || !SAFE_REF_REGEX.test(reference)) {
+      return res.status(400).json({ verified: false, error: "Invalid transaction reference." });
+    }
+
+    try {
+      const response = await fetch(
+        `https://api.paystack.co/transaction/verify/${encodeURIComponent(reference)}`,
+        {
+          method: "GET",
+          headers: {
+            Authorization: `Bearer ${secretKey}`,
+          },
+        }
+      );
+
+      const data: any = await response.json();
+      if (!response.ok || !data?.status || !data?.data) {
+        return res.status(502).json({
+          verified: false,
+          error: data?.message || "Could not verify transaction with Paystack.",
+        });
+      }
+
+      const tx = data.data;
+      const paidAmountMajor = Number(tx.amount || 0) / 100;
+      const txCurrency = String(tx.currency || "").toUpperCase();
+
+      if (tx.status !== "success") {
+        return res.json({
+          verified: false,
+          status: tx.status,
+          reference: tx.reference || reference,
+          gatewayResponse: tx.gateway_response || "",
+          error: `Payment status is ${tx.status}.`,
+        });
+      }
+
+      if (
+        expectedAmount !== undefined &&
+        Number.isFinite(Number(expectedAmount)) &&
+        Math.round(Number(expectedAmount) * 100) !== Math.round(Number(tx.amount || 0))
+      ) {
+        return res.status(400).json({
+          verified: false,
+          error: "Verified amount does not match the order total.",
+        });
+      }
+
+      if (
+        typeof currency === "string" &&
+        currency.trim() &&
+        txCurrency &&
+        txCurrency !== currency.trim().toUpperCase()
+      ) {
+        return res.status(400).json({
+          verified: false,
+          error: "Verified currency does not match the order currency.",
+        });
+      }
+
+      // Atomically reconcile order when Firebase Admin SDK is configured
+      const firestore = getDb();
+      if (firestore) {
+        const txRef = firestore.collection("transactions").doc(reference);
+        const existingTx = await txRef.get();
+        const targetOrderId =
+          typeof orderId === "string" && SAFE_REF_REGEX.test(orderId)
+            ? orderId
+            : typeof tx.metadata?.orderId === "string" && SAFE_REF_REGEX.test(tx.metadata.orderId)
+              ? tx.metadata.orderId
+              : null;
+
+        if (!existingTx.exists && targetOrderId) {
+          const orderRef = firestore.collection("orders").doc(targetOrderId);
+          const orderSnap = await orderRef.get();
+          if (orderSnap.exists) {
+            const batch = firestore.batch();
+            batch.update(orderRef, {
+              status: "PAID",
+              paymentStatus: "PAID",
+              paymentChannel: tx.channel || "paystack",
+              paidAt: tx.paid_at || new Date().toISOString(),
+              updatedAt: new Date(),
+            });
+            batch.set(txRef, {
+              reference,
+              orderId: targetOrderId,
+              provider: "paystack",
+              email: tx.customer?.email || "",
+              amount: paidAmountMajor,
+              currency: txCurrency,
+              channel: tx.channel || "",
+              paidAt: tx.paid_at || new Date().toISOString(),
+              timestamp: new Date().toISOString(),
+            });
+            await batch.commit();
+          }
+        }
+      }
+
+      return res.json({
+        verified: true,
+        reference: tx.reference || reference,
+        status: tx.status,
+        amount: paidAmountMajor,
+        currency: txCurrency,
+        channel: tx.channel || "",
+        paidAt: tx.paid_at || null,
+        customerEmail: tx.customer?.email || "",
+        gatewayResponse: tx.gateway_response || "Successful",
+      });
+    } catch (err) {
+      console.error("Paystack verify error:", err);
+      return res.status(502).json({
+        verified: false,
+        error: "Unable to reach Paystack verification service.",
+      });
+    }
+  });
+
+  // Paystack Webhook Endpoint (HMAC-SHA512 verified)
+  app.post("/api/paystack/webhook", async (req: any, res) => {
+    const secretKey = process.env.PAYSTACK_SECRET_KEY?.trim();
+    if (!secretKey) {
+      return res.status(500).json({ error: "Paystack secret not configured." });
+    }
+
+    const signature = req.headers["x-paystack-signature"];
+    if (typeof signature !== "string" || !req.rawBody) {
+      return res.status(401).json({ error: "Missing webhook signature." });
+    }
+
+    const expectedHash = crypto
+      .createHmac("sha512", secretKey)
+      .update(req.rawBody)
+      .digest("hex");
+
+    const sigBuf = Buffer.from(signature, "utf8");
+    const expBuf = Buffer.from(expectedHash, "utf8");
+    if (sigBuf.length !== expBuf.length || !crypto.timingSafeEqual(sigBuf, expBuf)) {
+      return res.status(401).json({ error: "Invalid webhook signature." });
+    }
+
+    const event = req.body;
+    if (event?.event !== "charge.success" || !event?.data?.reference) {
+      return res.status(200).json({ received: true });
+    }
+
+    const tx = event.data;
+    const reference = String(tx.reference);
+    if (!SAFE_REF_REGEX.test(reference)) {
+      return res.status(400).json({ error: "Invalid reference." });
+    }
+
+    const firestore = getDb();
+    if (!firestore) {
+      return res.status(200).json({ received: true, reconciled: false });
+    }
+
+    try {
+      const txRef = firestore.collection("transactions").doc(reference);
+      const txSnap = await txRef.get();
+      if (txSnap.exists) {
+        return res.status(200).json({ received: true, status: "duplicate" });
+      }
+
+      let orderDoc: any = null;
+      const metaOrderId = tx.metadata?.orderId;
+      if (typeof metaOrderId === "string" && SAFE_REF_REGEX.test(metaOrderId)) {
+        const snap = await firestore.collection("orders").doc(metaOrderId).get();
+        if (snap.exists) orderDoc = snap;
+      }
+
+      if (!orderDoc) {
+        const matchQuery = await firestore
+          .collection("orders")
+          .where("paymentReference", "==", reference)
+          .limit(1)
+          .get();
+        if (!matchQuery.empty) {
+          orderDoc = matchQuery.docs[0];
+        }
+      }
+
+      if (!orderDoc) {
+        return res.status(200).json({ received: true, reconciled: false });
+      }
+
+      const orderData = orderDoc.data();
+      const paidSubunit = Math.round(Number(tx.amount || 0));
+      const orderSubunit = Math.round(Number(orderData.totalAmount || 0) * 100);
+      if (paidSubunit !== orderSubunit || String(tx.currency || "").toUpperCase() !== String(orderData.currency || "").toUpperCase()) {
+        return res.status(400).json({ error: "Amount or currency mismatch." });
+      }
+
+      const batch = firestore.batch();
+      batch.update(orderDoc.ref, {
+        status: "PAID",
+        paymentStatus: "PAID",
+        paymentChannel: tx.channel || "paystack",
+        paidAt: tx.paid_at || new Date().toISOString(),
+        updatedAt: new Date(),
+      });
+      batch.set(txRef, {
+        reference,
+        orderId: orderDoc.id,
+        provider: "paystack",
+        email: tx.customer?.email || "",
+        amount: paidSubunit / 100,
+        currency: String(tx.currency || "").toUpperCase(),
+        channel: tx.channel || "",
+        paidAt: tx.paid_at || new Date().toISOString(),
+        timestamp: new Date().toISOString(),
+      });
+      await batch.commit();
+
+      return res.status(200).json({ received: true, reconciled: true, orderId: orderDoc.id });
+    } catch (err) {
+      console.error("Paystack webhook processing error:", err);
+      return res.status(500).json({ error: "Webhook processing failed." });
+    }
   });
 
   // Selar Webhook Endpoint (via Zapier)

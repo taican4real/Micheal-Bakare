@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from 'motion/react';
 import PageTransition from '../components/PageTransition';
 import { Outlet, Link, useLocation } from 'react-router-dom';
 import { 
-  LayoutDashboard, FolderKanban, ShoppingBag, MessageSquare, 
+  LayoutDashboard, FolderKanban, MessageSquare, ShoppingBag, ReceiptText,
   Settings, LogOut, Briefcase, FileText, Image, Users,
   BarChart, Activity, Award, BookOpen, Share2, Tag, Box, Star
 } from 'lucide-react';
@@ -24,7 +24,7 @@ export default function AdminLayout() {
     const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
       setUser(currentUser);
       if (currentUser) {
-        if (currentUser.email === 'taican4real@gmail.com') {
+        if (currentUser.email === 'taican4real@gmail.com' && currentUser.emailVerified) {
           setIsAuthorized(true);
           setLoading(false);
         } else {
@@ -76,12 +76,12 @@ export default function AdminLayout() {
       ]
     },
     {
-      label: 'Commerce',
+      label: 'E-Commerce',
       items: [
-        { name: 'Products', path: '/admin/store', icon: <ShoppingBag size={18} /> },
+        { name: 'Products', path: '/admin/products', icon: <ShoppingBag size={18} /> },
+        { name: 'Orders', path: '/admin/orders', icon: <ReceiptText size={18} /> },
         { name: 'Categories', path: '/admin/categories', icon: <Tag size={18} /> },
         { name: 'Digital Assets', path: '/admin/digital-assets', icon: <Box size={18} /> },
-        { name: 'Orders', path: '/admin/orders', icon: <ShoppingBag size={18} /> },
         { name: 'Customers', path: '/admin/customers', icon: <Users size={18} /> },
       ]
     },
@@ -129,17 +129,20 @@ export default function AdminLayout() {
   }
 
   return (
-    <div className="min-h-screen bg-zinc-50 flex flex-col md:flex-row h-screen overflow-hidden">
+    <div className="min-h-screen bg-canvas flex flex-col md:flex-row h-screen overflow-hidden">
       {/* Sidebar */}
       <aside className="w-full md:w-64 bg-surface border-r border-border-subtle flex-shrink-0 flex flex-col h-full">
         <div className="p-6 border-b border-border-subtle flex-shrink-0">
-          <h1 className="font-serif text-2xl text-ink tracking-tight">MB Admin</h1>
+          <h1 className="font-serif text-2xl text-ink tracking-tight inline-flex items-baseline gap-0.5">
+            <span>MB Admin</span>
+            <span className="text-accent">.</span>
+          </h1>
         </div>
         
-        <nav className="flex-1 p-4 overflow-y-auto space-y-6">
+        <nav className="flex-1 p-4 overflow-y-auto space-y-6 custom-scrollbar">
           {navGroups.map((group) => (
             <div key={group.label}>
-              <h3 className="px-4 text-xs font-semibold text-ink-muted uppercase tracking-wider mb-2">
+              <h3 className="px-4 font-mono text-[10px] font-medium text-ink-muted uppercase tracking-widest mb-2">
                 {group.label}
               </h3>
               <div className="space-y-1">

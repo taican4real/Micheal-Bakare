@@ -15,19 +15,15 @@ export default function Legal() {
       sections: [
         {
           heading: '1. Intellectual Property & Digital Products',
-          text: 'All compositions, musical manuscripts, digital sheet music, video masterclasses, audio stems, and literary publications available on this platform are the intellectual property of Michael Bakare and protected by international copyright laws. Purchase of a digital product grants a personal, non-exclusive, non-transferable license for personal study or designated synchronization, and does not convey master publishing rights unless explicitly executed via written commercial contract.',
+          text: 'All compositions, choral scores, scholarly materials, manuscripts, and publications featured on this platform are the intellectual property of Dr. Micheal Adeleke Bakare (unless held by their respective journal or book publishers) and protected by applicable copyright laws. Obtaining a digital resource grants a personal, non-exclusive license for study or designated performance and does not convey publishing rights unless executed in writing.',
         },
         {
-          heading: '2. Commercial Sync & Derivative Works',
-          text: 'Digital sample libraries and stems labeled "Royalty-Free" permit integration into commercial musical releases, film cues, and broadcast media. However, reselling, re-distributing, or sub-licensing the isolated audio samples or MIDI data as standalone sound libraries is strictly prohibited.',
+          heading: '2. Academic Papers & Third-Party Publishers',
+          text: 'Peer-reviewed journal articles and book chapters referenced in the Works Archive link to their official publisher platforms, DOIs, Google Scholar, or ResearchGate records. Access terms for those publications are governed by the respective publishers.',
         },
         {
-          heading: '3. Professional Commissions & Quotations',
-          text: 'Inquiries submitted via the Request-a-Quote portal constitute non-binding expressions of interest. Formal contractual engagements for film scoring, orchestral arranging, and masterclasses require execution of a separate Master Service Agreement (MSA) and initial deposit.',
-        },
-        {
-          heading: '4. Payment Processing',
-          text: 'All digital store transactions are securely processed through authorized global gateways including Selar, accepting major credit cards, bank transfers, and local currencies. We do not store sensitive payment card details on our servers.',
+          heading: '3. Commissions, Lectures & Consulting',
+          text: 'Inquiries submitted via the Contact portal constitute non-binding expressions of interest. Formal engagements for choral commissions, music education consulting, workshops, or guest lectures are confirmed via written agreement.',
         },
       ],
     },
@@ -38,11 +34,11 @@ export default function Legal() {
       sections: [
         {
           heading: '1. Information We Collect',
-          text: 'We collect contact information (such as name, email address, and organization) when you submit a proposal request, register for the newsletter, or complete a store transaction. Project brief documents uploaded via our quoting portal are treated with the highest level of confidentiality.',
+          text: 'We collect contact information (such as name, email address, and organization) when you submit a proposal request or register for the newsletter. Project brief documents uploaded via our inquiry portal are treated with the highest level of confidentiality.',
         },
         {
           heading: '2. Use of Information',
-          text: 'Your information is used strictly to fulfill store orders, transmit secure digital download links, evaluate commission inquiries, and provide periodic newsletter insights if you have opted in. We never sell, rent, or trade personal data to third parties.',
+          text: 'Your information is used strictly to respond to inquiries, evaluate commission requests, and provide periodic newsletter insights if you have opted in. We never sell, rent, or trade personal data to third parties.',
         },
         {
           heading: '3. Data Security & Encryption',
@@ -50,7 +46,7 @@ export default function Legal() {
         },
         {
           heading: '4. Your Rights (GDPR & International)',
-          text: 'You maintain the right to request access to, correction of, or permanent deletion of your personal records from our database by contacting office@michaelbakare.com.',
+          text: 'You maintain the right to request access to, correction of, or deletion of your personal records submitted through this platform by using the official Contact & Inquiry form.',
         },
       ],
     },
@@ -65,11 +61,11 @@ export default function Legal() {
         },
         {
           heading: '2. Damaged or Corrupt Downloads',
-          text: 'If a downloaded file is corrupted or technically defective, our support team will provide replacement download links or technical assistance within 24 hours of notification to office@michaelbakare.com.',
+          text: 'If a downloaded file is corrupted or technically defective, please notify us via the Contact & Inquiry form so a replacement link can be provided promptly.',
         },
         {
-          heading: '3. Professional Service Retainers',
-          text: 'Retainers and milestone deposits for bespoke scoring or arranging commissions are governed by the project-specific Master Service Agreement. Deposits cover committed studio hours and scoring stage allocations and are non-refundable once production commences.',
+          heading: '3. Consulting & Commission Retainers',
+          text: 'Retainers and milestone arrangements for bespoke choral commissions, workshops, or consulting engagements are governed by the project-specific written agreement.',
         },
       ],
     },
@@ -81,7 +77,7 @@ export default function Legal() {
   return (
     <div className="w-full pb-32">
       <SEO
-        title={`${activeDoc.title} | Michael Bakare`}
+        title={`${activeDoc.title} | Dr. Micheal Adeleke Bakare`}
         description={activeDoc.subtitle}
         url={`/legal/${type}`}
       />
@@ -155,10 +151,10 @@ export default function Legal() {
           </div>
 
           <div className="mt-16 pt-8 border-t border-border-subtle text-xs text-ink-muted font-light">
-            Last Updated: September 2026. For inquiries regarding contracts or legal licensing, email{' '}
-            <a href="mailto:office@michaelbakare.com" className="text-ink underline">
-              office@michaelbakare.com
-            </a>
+            Last Updated: December 2026. For inquiries regarding permissions, licensing, or data requests, please reach out via our{' '}
+            <Link to="/contact" className="text-ink underline">
+              Contact &amp; Inquiry Form
+            </Link>
             .
           </div>
         </motion.div>

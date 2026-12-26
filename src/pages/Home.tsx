@@ -1,6 +1,20 @@
 import { motion, AnimatePresence } from 'motion/react';
-import { ScrollReveal, StaggerContainer, StaggerItem } from '../components/ScrollReveal';
-import { ArrowRight, ArrowUpRight, Library, ChevronLeft, ChevronRight, Play, Pause, Music, Disc } from 'lucide-react';
+import {
+  ScrollReveal,
+  ParallaxFrame,
+  RuleDraw,
+  EDITORIAL_EASE,
+} from '../components/ScrollReveal';
+import SectionMarquee from '../components/SectionMarquee';
+import {
+  ArrowRight,
+  ArrowUpRight,
+  Library,
+  ChevronLeft,
+  ChevronRight,
+  BookOpen,
+  ShoppingBag,
+} from 'lucide-react';
 import { Link } from 'react-router-dom';
 import SEO from '../components/SEO';
 import ResponsiveImage from '../components/ResponsiveImage';
@@ -8,108 +22,70 @@ import { useEffect, useState } from 'react';
 import { collection, onSnapshot } from 'firebase/firestore';
 import { db } from '../lib/firebase';
 import { PortfolioWork as Work } from '../types';
-import { useAudioPlayer } from '../context/AudioPlayerContext';
+import { REAL_WORKS_ARCHIVE, SCHOLAR_LINKS, SCHOLAR_PROFILE } from '../data/scholarProfile';
+import { EDITORIAL_MEDIA } from '../data/editorialMedia';
 
-interface TestimonialItem {
+interface HighlightItem {
   id?: string;
   quote: string;
   author: string;
   role: string;
 }
 
-const DEFAULT_TESTIMONIALS: TestimonialItem[] = [
+const DEFAULT_RESEARCH_HIGHLIGHTS: HighlightItem[] = [
   {
-    quote: "Michael's ability to translate complex emotional landscapes into sonic architectures is unparalleled. A true visionary.",
-    author: "Dame Sarah Jenkins",
-    role: "Music Director & Guest Conductor, London Philharmonic",
+    quote:
+      'Preserving Yorùbá musical culture through early childhood music education, folk rhymes, lullabies, and structured school choral pathways across Lagos State.',
+    author: 'Music Education & Pedagogy',
+    role: 'JONMED (2019, 2022) · AJRMA (2026)',
   },
   {
-    quote: "Working with Michael elevated our entire cinematic production. His score brought a haunting, unforgettable dimension to The Horizon Divide.",
-    author: "Marcus Vance",
-    role: "BAFTA-winning Film Director & Producer",
+    quote:
+      'Examining how contemporary idioms—from the Amapiano log drum to modern production aesthetics—intersect with sacred choral composition and Nigerian art music.',
+    author: 'Composition & Popular Music',
+    role: 'JOMUSCOM (2026) · Malthouse Press (2024) · JONMED (2023)',
   },
   {
-    quote: "An exceptional talent who understands the delicate balance between technical mastery and profound artistic expression.",
-    author: "Elena Rostova",
-    role: "Principal Guest Soloist, Royal Symphony",
+    quote:
+      'Investigating church sound, congregational musicking, semiotic unity, and biblical music therapy in Nigerian Christian communities.',
+    author: 'Musicology & Church Music',
+    role: 'Yoruba Studies Review (2026) · Southern Semiotic Review (2026)',
   },
   {
-    quote: "The masterclasses conducted by Michael Bakare transformed our conservatory students' understanding of score architecture and voice leading.",
-    author: "Dr. Julian Thorne",
-    role: "Head of Contemporary Composition, Guildhall School of Music",
+    quote:
+      'Directing the Lagos-based Havilland Chorale and leading gospel music stewardship and training through RAMBMUSCAFRICA.',
+    author: 'Choral Direction & Leadership',
+    role: 'ISME · ANIM · SOMEN · PASMAE',
   },
 ];
 
 const DEFAULT_FEATURED_WORKS: Work[] = [
-  {
-    id: 'symphonic-suite-1',
-    title: 'Symphonic Suite No. 1: Celestial Echoes',
-    category: 'Compositions',
-    role: 'Composer & Orchestrator',
-    year: '2024',
-    coverImageUrl: 'https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?auto=format&fit=crop&q=80&w=1200',
-    description: 'An expansive six-movement orchestral suite exploring modal harmony and acoustic spatialization. Premiered at Royal Festival Hall.',
-    collaborators: 'London Philharmonic Ensemble',
-    gallery: [],
-    videoUrl: 'https://www.youtube.com/embed/dQw4w9WgXcQ',
-    audioMetadata: 'Orchestral Suite, 42 min',
-    externalLinks: [],
-    relatedWorks: [],
-    seoTitle: 'Symphonic Suite No. 1',
-    seoDescription: 'Orchestral composition by Michael Bakare',
-    status: 'published',
-  },
-  {
-    id: 'the-horizon-divide',
-    title: 'Original Motion Picture Score: The Horizon Divide',
-    category: 'Film Scores',
-    role: 'Music Producer & Director',
-    year: '2023',
-    coverImageUrl: 'https://images.unsplash.com/photo-1514525253161-7a46d19cd819?auto=format&fit=crop&q=80&w=1000',
-    description: 'A textured hybrid score blending live string quartet with modular synthesis and choir for the feature psychological thriller.',
-    collaborators: 'Horizon Studios & Soundworks',
-    gallery: [],
-    videoUrl: '',
-    audioMetadata: 'Hybrid Film Score, 68 min',
-    externalLinks: [],
-    relatedWorks: [],
-    seoTitle: 'The Horizon Divide Score',
-    seoDescription: 'Film score by Michael Bakare',
-    status: 'published',
-  },
-  {
-    id: 'nocturnes-solo-piano',
-    title: 'Nocturnes for Solo Grand Piano',
-    category: 'Solo Piano',
-    role: 'Pianist & Arranger',
-    year: '2022',
-    coverImageUrl: 'https://images.unsplash.com/photo-1520523839898-507125cd53c1?auto=format&fit=crop&q=80&w=1000',
-    description: 'A collection of twelve contemplative piano pieces recorded in an intimate cathedral acoustic on a 1928 Steinway Model D.',
-    collaborators: 'Recorded solo in Wiltshire',
-    gallery: [],
-    videoUrl: '',
-    audioMetadata: 'Solo Grand Piano, 52 min',
-    externalLinks: [],
-    relatedWorks: [],
-    seoTitle: 'Nocturnes for Solo Grand Piano',
-    seoDescription: 'Piano works by Michael Bakare',
-    status: 'published',
-  },
+  REAL_WORKS_ARCHIVE[0], // Heritage of Grace (2026)
+  REAL_WORKS_ARCHIVE[1], // Musicking Deeper Christian Life (2026)
+  REAL_WORKS_ARCHIVE[3], // From School Choir to Professional Stage (2026)
+];
+
+const MARQUEE_DISCIPLINES = [
+  'Music Education',
+  'African Art Music',
+  'Choral Composition',
+  'Church Music Ethnography',
+  'Popular Music Analysis',
+  'Gender Studies in Music',
+  'Early Childhood Pedagogy',
+  'Afro-Classic Piano',
 ];
 
 export default function Home() {
-  const easeCurve = [0.22, 1, 0.36, 1];
-  const { playTrack, currentTrack, isPlaying } = useAudioPlayer();
-
   const [featuredWorks, setFeaturedWorks] = useState<Work[]>([]);
   const [isLoadingWorks, setIsLoadingWorks] = useState(true);
 
-  const [testimonials, setTestimonials] = useState<TestimonialItem[]>(DEFAULT_TESTIMONIALS);
-  const [currentTestimonial, setCurrentTestimonial] = useState(0);
+  const [highlights, setHighlights] = useState<HighlightItem[]>(DEFAULT_RESEARCH_HIGHLIGHTS);
+  const [hasLiveTestimonials, setHasLiveTestimonials] = useState(false);
+  const [currentHighlight, setCurrentHighlight] = useState(0);
 
   // Subscribe in real-time to both Testimonials and Portfolio uploads
   useEffect(() => {
-    // 1. Live Testimonials listener
     const unsubTestimonials = onSnapshot(
       collection(db, 'testimonials'),
       (snapshot) => {
@@ -134,9 +110,11 @@ export default function Home() {
           );
 
         if (liveItems.length > 0) {
-          setTestimonials(liveItems);
+          setHighlights(liveItems);
+          setHasLiveTestimonials(true);
         } else {
-          setTestimonials(DEFAULT_TESTIMONIALS);
+          setHighlights(DEFAULT_RESEARCH_HIGHLIGHTS);
+          setHasLiveTestimonials(false);
         }
       },
       (error) => {
@@ -144,7 +122,6 @@ export default function Home() {
       }
     );
 
-    // 2. Live Portfolio / Works listener
     const unsubPortfolio = onSnapshot(
       collection(db, 'portfolio'),
       (snapshot) => {
@@ -157,13 +134,14 @@ export default function Home() {
               title: d.title || 'Untitled Work',
               description: d.description || '',
               year: d.year || '',
-              category: d.category || d.type || 'Compositions',
+              category: d.category || d.type || 'Publications',
               role: d.role || '',
               collaborators: d.collaborators || '',
               coverImageUrl: d.coverImageUrl || d.featuredImageUrl || d.imageUrl || '',
               gallery: d.gallery || [],
               videoUrl: d.videoUrl || '',
               audioMetadata: d.audioMetadata || '',
+              audioStreamUrl: d.audioStreamUrl || '',
               externalLinks: d.externalLinks || [],
               relatedWorks: d.relatedWorks || [],
               seoTitle: d.seoTitle || '',
@@ -173,7 +151,6 @@ export default function Home() {
           })
           .filter((w) => w.status !== 'draft');
 
-        // Sort descending by release year or creation date
         data.sort((a, b) => Number(b.year || 0) - Number(a.year || 0));
 
         if (data.length > 0) {
@@ -196,621 +173,545 @@ export default function Home() {
     };
   }, []);
 
-  const totalTestimonials = testimonials.length || 1;
-  const activeTestimonialIdx = currentTestimonial % totalTestimonials;
-  const activeTestimonial = testimonials[activeTestimonialIdx] || DEFAULT_TESTIMONIALS[0];
+  const totalHighlights = highlights.length || 1;
+  const activeIdx = currentHighlight % totalHighlights;
+  const activeItem = highlights[activeIdx] || DEFAULT_RESEARCH_HIGHLIGHTS[0];
 
-  const nextTestimonial = () =>
-    setCurrentTestimonial((prev) => (prev + 1) % totalTestimonials);
-  const prevTestimonial = () =>
-    setCurrentTestimonial((prev) => (prev - 1 + totalTestimonials) % totalTestimonials);
+  const nextHighlight = () => setCurrentHighlight((prev) => (prev + 1) % totalHighlights);
+  const prevHighlight = () =>
+    setCurrentHighlight((prev) => (prev - 1 + totalHighlights) % totalHighlights);
 
   return (
     <div className="w-full">
       <SEO
-        title="Michael Bakare | Composer, Music Producer & Director"
-        description="The official website of Michael Bakare. Acclaimed Composer, Music Producer, Director, and Pianist. Explore portfolio, masterclasses, and services."
+        title="Dr. Micheal Adeleke Bakare | Music Educator, Musicologist & Composer"
+        description="Official website of Dr. Micheal Adeleke Bakare (Ph.D., University of Lagos). Explore peer-reviewed publications, choral compositions, research archive, and music education consulting."
         url="/"
         schema={{
-          "@context": "https://schema.org",
-          "@type": "WebPage",
-          name: "Michael Bakare Home",
+          '@context': 'https://schema.org',
+          '@type': 'WebPage',
+          name: 'Dr. Micheal Adeleke Bakare Home',
           description:
-            "The official website of Michael Bakare. Acclaimed Composer, Music Producer, Director, and Pianist.",
+            'Official academic portfolio, publications archive, choral compositions, and consulting platform for Dr. Micheal Adeleke Bakare.',
         }}
       />
 
-      {/* Hero Section */}
-      <section className="relative w-full min-h-[90vh] flex items-center overflow-hidden">
-        {/* Background Video */}
-        <div className="absolute inset-0 z-0">
-          <div className="absolute inset-0 bg-canvas/85 backdrop-blur-sm z-10" />
-          <video
-            autoPlay
-            loop
-            muted
-            playsInline
-            className="w-full h-full object-cover grayscale opacity-40 mix-blend-multiply"
-          >
-            {/* Elegant abstract fluid motion placeholder */}
-            <source
-              src="https://cdn.pixabay.com/video/2020/05/25/40141-424881062_large.mp4"
-              type="video/mp4"
-            />
-          </video>
-        </div>
+      {/* Architectural Split Hero */}
+      <section className="relative w-full overflow-hidden">
+        <div className="max-w-7xl mx-auto px-6 sm:px-12 pt-12 pb-16 md:pt-16 md:pb-24">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-stretch">
+            {/* Left: Editorial Masthead */}
+            <div className="lg:col-span-7 flex flex-col justify-between py-2">
+              <div>
+                <motion.div
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.6, ease: EDITORIAL_EASE }}
+                  className="flex items-center gap-4 mb-8"
+                >
+                  <span className="w-10 h-px bg-accent" />
+                  <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-ink-muted">
+                    {SCHOLAR_PROFILE.displayName}, {SCHOLAR_PROFILE.degree} · UNILAG
+                  </p>
+                </motion.div>
 
-        {/* Hero Content */}
-        <div className="relative z-10 w-full max-w-7xl mx-auto px-6 sm:px-12 pt-32 pb-24 md:pt-40 md:pb-32 flex flex-col lg:flex-row items-center gap-16 lg:gap-24">
-          <div className="flex-1 max-w-3xl z-10">
-            <motion.div
-              initial={{ opacity: 0, scaleX: 0 }}
-              animate={{ opacity: 1, scaleX: 1 }}
-              transition={{ duration: 0.8, ease: easeCurve }}
-              className="w-16 h-px bg-ink mb-12 origin-left hidden md:block"
-            />
-            <motion.div
-              initial="hidden"
-              animate="visible"
-              variants={{
-                visible: {
-                  transition: {
-                    staggerChildren: 0.15,
-                    delayChildren: 0.1,
-                  },
-                },
-              }}
-              className="flex flex-col mb-8"
-            >
-              <motion.h1 className="font-serif text-5xl md:text-7xl lg:text-[5.5rem] leading-[1.05] tracking-tight text-ink flex flex-col">
-                {['Composer,', 'Producer &', 'Director.'].map((line, idx) => (
-                  <span key={idx} className="block overflow-hidden pb-2 -mb-2">
-                    <motion.span
-                      className="block origin-bottom-left"
-                      variants={{
-                        hidden: { y: '120%', rotateZ: 3, opacity: 0 },
-                        visible: {
-                          y: 0,
-                          rotateZ: 0,
-                          opacity: 1,
-                          transition: { duration: 1.2, ease: easeCurve },
-                        },
-                      }}
-                    >
-                      {line}
-                    </motion.span>
-                  </span>
-                ))}
-              </motion.h1>
-            </motion.div>
+                <motion.h1
+                  initial="hidden"
+                  animate="visible"
+                  variants={{
+                    visible: { transition: { staggerChildren: 0.12, delayChildren: 0.08 } },
+                  }}
+                  className="font-serif text-[3.1rem] sm:text-[4.25rem] lg:text-[5rem] leading-[1.03] tracking-[-0.02em] text-ink mb-9"
+                >
+                  {['Music Educator,', 'Musicologist &', 'Composer.'].map((line, idx) => (
+                    <span key={idx} className="block overflow-hidden pb-2 -mb-2">
+                      <motion.span
+                        className={`block origin-bottom-left ${idx === 2 ? 'italic font-normal text-ink/90' : ''}`}
+                        variants={{
+                          hidden: { y: '110%', opacity: 0 },
+                          visible: {
+                            y: 0,
+                            opacity: 1,
+                            transition: { duration: 0.95, ease: EDITORIAL_EASE },
+                          },
+                        }}
+                      >
+                        {line}
+                      </motion.span>
+                    </span>
+                  ))}
+                </motion.h1>
 
-            <motion.p
-              className="text-lg md:text-xl text-ink-muted mb-12 max-w-xl leading-relaxed font-light flex flex-wrap"
-              initial="hidden"
-              animate="visible"
-              variants={{
-                visible: {
-                  transition: {
-                    staggerChildren: 0.02,
-                    delayChildren: 0.6,
-                  },
-                },
-              }}
-            >
-              {'Crafting refined sonic experiences and visionary musical direction. Explore a curated archive of performances, cinematic scores, and premium publications.'
-                .split(' ')
-                .map((word, idx) => (
-                  <motion.span
-                    key={idx}
-                    className="inline-block mr-[0.25em]"
-                    variants={{
-                      hidden: { opacity: 0, filter: 'blur(4px)', y: 10 },
-                      visible: {
-                        opacity: 1,
-                        filter: 'blur(0px)',
-                        y: 0,
-                        transition: { duration: 1, ease: easeCurve },
-                      },
-                    }}
-                  >
-                    {word}
-                  </motion.span>
-                ))}
-            </motion.p>
+                <motion.p
+                  initial={{ opacity: 0, y: 14 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.8, delay: 0.45, ease: EDITORIAL_EASE }}
+                  className="text-base sm:text-lg text-ink-muted max-w-xl leading-relaxed font-light mb-10"
+                >
+                  Scholar, Afro-classic pianist, and choral director affiliated with the Department
+                  of Music and Sound Production, University of Lagos (UNILAG), and Meadow Hall
+                  College of Education. Founder of RAMBMUSCAFRICA and director of Havilland Chorale.
+                </motion.p>
+              </div>
 
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8, delay: 1, ease: easeCurve }}
-              className="flex flex-wrap items-center gap-6"
-            >
-              <Link
-                to="/works"
-                className="inline-flex items-center justify-center bg-ink text-canvas px-8 py-4 rounded-full font-medium text-sm hover:bg-zinc-800 transition-colors"
+              <motion.div
+                initial={{ opacity: 0, y: 14 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.75, delay: 0.65, ease: EDITORIAL_EASE }}
+                className="flex flex-wrap items-center gap-6 pt-6 border-t border-border-subtle"
               >
-                Explore Portfolio
-              </Link>
-              <Link
-                to="/contact"
-                className="inline-flex items-center gap-2 text-ink px-2 py-4 font-medium text-sm hover:text-ink-muted transition-colors group"
-              >
-                Request a Quote
-                <ArrowRight
-                  size={16}
-                  className="group-hover:translate-x-1 transition-transform"
+                <Link
+                  to="/works"
+                  className="inline-flex items-center justify-center bg-ink text-canvas px-8 py-4 rounded-full font-medium text-sm hover:bg-zinc-800 transition-colors group"
+                >
+                  Explore Archive
+                  <ArrowRight
+                    size={16}
+                    className="ml-2 group-hover:translate-x-1 transition-transform"
+                  />
+                </Link>
+                <Link
+                  to="/shop"
+                  className="inline-flex items-center gap-2 text-ink py-2 font-medium text-sm border-b border-ink/30 hover:border-ink transition-colors"
+                >
+                  Browse Editions
+                </Link>
+                <Link
+                  to="/contact"
+                  className="inline-flex items-center gap-1.5 text-ink-muted hover:text-ink py-2 font-medium text-sm transition-colors"
+                >
+                  Inquire
+                  <ArrowUpRight size={15} />
+                </Link>
+              </motion.div>
+            </div>
+
+            {/* Right: Museum Portrait Frame */}
+            <motion.div
+              initial={{ opacity: 0, y: 20, scale: 0.985 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              transition={{ duration: 1.0, delay: 0.2, ease: EDITORIAL_EASE }}
+              className="lg:col-span-5 flex flex-col"
+            >
+              <div className="relative flex-1 min-h-[380px] aspect-[4/5] lg:aspect-auto rounded-2xl overflow-hidden bg-zinc-200 border border-border-subtle shadow-sm group">
+                <ResponsiveImage
+                  src={SCHOLAR_PROFILE.portraitUrl}
+                  alt="Dr. Micheal Adeleke Bakare Headshot Portrait"
+                  className="object-cover object-top w-full h-full transition-transform duration-1000 ease-out group-hover:scale-[1.03]"
+                  referrerPolicy="no-referrer"
+                  forceEager={true}
                 />
-              </Link>
+              </div>
+              <div className="flex items-center justify-between pt-3 text-[11px] font-mono text-ink-muted">
+                <span>Fig. 01 — Official Portrait</span>
+                <span>Lagos, Nigeria</span>
+              </div>
             </motion.div>
           </div>
+        </div>
 
-          <div className="flex-1 w-full relative">
-            <motion.div
-              initial={{ opacity: 0, scale: 0.95 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 1.2, delay: 0.4, ease: easeCurve }}
-              className="aspect-[4/5] bg-zinc-100 rounded-3xl overflow-hidden shadow-2xl relative"
-            >
-              <ResponsiveImage
-                src="https://images.unsplash.com/photo-1520523839898-507125cd53c1?auto=format&fit=crop&q=80&w=1200"
-                alt="Piano performance"
-                className="object-cover w-full h-full grayscale mix-blend-multiply opacity-80"
-                forceEager={true}
-              />
-            </motion.div>
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ duration: 1, delay: 1, ease: easeCurve }}
-              className="absolute bottom-8 right-[calc(100%-2rem)] lg:right-auto lg:-left-12 text-xs font-mono text-ink-muted uppercase tracking-widest rotate-180"
-              style={{ writingMode: 'vertical-rl' }}
-            >
-              Est. &mdash; Professional
-            </motion.div>
+        {/* Full-width Architectural Key Facts Ribbon */}
+        <div className="border-t border-border-subtle bg-surface/50">
+          <div className="max-w-7xl mx-auto px-6 sm:px-12 grid grid-cols-2 lg:grid-cols-4 divide-x divide-border-subtle">
+            {[
+              { label: 'Published & Choral Works', value: `${REAL_WORKS_ARCHIVE.length}+` },
+              { label: 'Scholarly Span', value: '2019–2026' },
+              { label: 'Global Associations', value: '04' },
+              { label: 'ORCID Identifier', value: '0009-0002-5686-4353', mono: true },
+            ].map((stat, idx) => (
+              <div
+                key={idx}
+                className={`py-6 sm:py-8 ${idx % 2 === 0 ? 'pr-4 sm:pr-8' : 'pl-4 sm:pl-8'} ${
+                  idx > 0 ? 'lg:pl-8' : ''
+                } ${idx >= 2 ? 'border-t lg:border-t-0 border-border-subtle' : ''}`}
+              >
+                <p
+                  className={`${
+                    stat.mono
+                      ? 'font-mono text-sm sm:text-base tracking-tight pt-1.5'
+                      : 'font-serif text-2xl sm:text-3xl tracking-tight'
+                  } text-ink tabular-nums`}
+                >
+                  {stat.value}
+                </p>
+                <p className="text-[11px] uppercase tracking-widest text-ink-muted mt-1">
+                  {stat.label}
+                </p>
+              </div>
+            ))}
           </div>
         </div>
       </section>
 
-      {/* Selected Works Gallery */}
+      {/* Editorial Discipline Marquee */}
+      <SectionMarquee items={MARQUEE_DISCIPLINES} />
+
+      {/* Selected Publications & Works — Asymmetric Editorial Bento */}
       <section className="max-w-7xl mx-auto px-6 sm:px-12 py-24 md:py-32">
-        <div className="flex flex-col md:flex-row md:items-end justify-between mb-16 gap-8">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: '-100px' }}
-            transition={{ duration: 0.8, ease: easeCurve }}
-          >
-            <h2 className="text-xs uppercase tracking-widest font-semibold text-ink-muted mb-4">
-              Portfolio
+        <div className="flex flex-col md:flex-row md:items-end justify-between mb-14 gap-6">
+          <ScrollReveal>
+            <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-accent mb-3">
+              01 · Research &amp; Repertoire
+            </p>
+            <h2 className="font-serif text-4xl md:text-5xl text-ink tracking-tight">
+              Selected Works
             </h2>
-            <h3 className="font-serif text-3xl md:text-5xl text-ink">Selected Works</h3>
-          </motion.div>
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: '-100px' }}
-            transition={{ duration: 0.8, delay: 0.1, ease: easeCurve }}
-          >
+          </ScrollReveal>
+          <ScrollReveal delay={0.1}>
             <Link
               to="/works"
-              className="inline-flex items-center gap-2 text-sm font-medium uppercase tracking-widest text-ink hover:text-ink-muted transition-colors group"
+              className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-ink hover:text-ink-muted border-b border-ink/30 hover:border-ink pb-1 transition-colors group"
             >
-              View Complete Archive
+              View Complete Archive ({REAL_WORKS_ARCHIVE.length})
               <ArrowRight
-                size={16}
+                size={15}
                 className="group-hover:translate-x-1 transition-transform"
               />
             </Link>
-          </motion.div>
+          </ScrollReveal>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-6 lg:gap-8">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
           {isLoadingWorks ? (
-            <div className="col-span-12 py-32 flex justify-center text-ink-muted font-light">
-              Loading archive...
+            <div className="col-span-12 py-28 flex justify-center text-ink-muted font-light">
+              Accessing archive...
             </div>
           ) : featuredWorks.length > 0 ? (
             <>
-              {/* Large Featured Work */}
+              {/* Lead Featured Work with Scroll-Linked Parallax */}
               <motion.div
-                initial={{ opacity: 0, y: 40 }}
+                initial={{ opacity: 0, y: 28 }}
                 whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: '-100px' }}
-                transition={{ duration: 1, ease: easeCurve }}
-                className="md:col-span-7"
+                viewport={{ once: true, margin: '-80px' }}
+                transition={{ duration: 0.85, ease: EDITORIAL_EASE }}
+                className="lg:col-span-7"
               >
                 <Link
                   to={`/works/${featuredWorks[0].id}`}
-                  className="group block relative overflow-hidden rounded-[2.5rem] aspect-square md:aspect-[4/5] bg-zinc-100 h-full border border-border-subtle"
+                  className="group block relative overflow-hidden rounded-2xl aspect-[4/4] sm:aspect-[5/4] lg:aspect-auto lg:h-full lg:min-h-[580px] bg-zinc-900 border border-border-subtle"
                 >
-                  {featuredWorks[0].coverImageUrl ? (
-                    <ResponsiveImage
-                      src={featuredWorks[0].coverImageUrl}
-                      alt={featuredWorks[0].title}
-                      className="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-105 group-hover:brightness-110"
-                    />
-                  ) : (
-                    <div className="w-full h-full bg-zinc-900 flex items-center justify-center text-zinc-600 font-serif">
-                      Selected Archive
-                    </div>
-                  )}
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-transparent opacity-80 group-hover:opacity-90 transition-opacity duration-700" />
+                  <ParallaxFrame className="w-full h-full" offset={22}>
+                    {featuredWorks[0].coverImageUrl ? (
+                      <ResponsiveImage
+                        src={featuredWorks[0].coverImageUrl}
+                        alt={featuredWorks[0].title}
+                        className="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-105"
+                      />
+                    ) : (
+                      <div className="w-full h-full bg-zinc-900" />
+                    )}
+                  </ParallaxFrame>
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/35 to-transparent pointer-events-none" />
 
-                  {featuredWorks[0].year && (
-                    <div className="absolute top-8 left-8 md:top-10 md:left-10 z-10 bg-white/10 backdrop-blur-md border border-white/20 text-white text-xs font-semibold uppercase tracking-widest px-4 py-1.5 rounded-full">
-                      {featuredWorks[0].year}
+                  <div className="absolute inset-0 p-7 sm:p-11 flex flex-col justify-between z-10">
+                    <div className="flex items-center justify-between text-xs font-mono text-white/85 uppercase tracking-widest">
+                      <span>{featuredWorks[0].category}</span>
+                      {featuredWorks[0].year && (
+                        <span className="tabular-nums">{featuredWorks[0].year}</span>
+                      )}
                     </div>
-                  )}
 
-                  <div className="absolute inset-0 p-8 md:p-12 flex flex-col justify-end z-10">
-                    <span className="text-canvas/70 text-xs uppercase tracking-widest font-semibold mb-4 block transform translate-y-6 group-hover:translate-y-0 transition-transform duration-700 ease-out">
-                      {featuredWorks[0].category} &mdash; {featuredWorks[0].role || 'Composer'}
-                    </span>
-                    <h4 className="text-canvas font-serif text-4xl md:text-5xl lg:text-6xl transform translate-y-6 group-hover:translate-y-0 transition-transform duration-700 delay-75 ease-out mb-2 group-hover:text-white leading-tight">
-                      {featuredWorks[0].title}
-                    </h4>
-                    <div className="h-0 overflow-hidden group-hover:h-8 transition-all duration-700 ease-out flex items-center">
-                      <span className="text-white/80 text-sm font-medium flex items-center gap-2 transform translate-y-4 opacity-0 group-hover:translate-y-0 group-hover:opacity-100 transition-all duration-700 delay-150">
-                        Explore Archive <ArrowRight size={16} />
+                    <div>
+                      <p className="text-white/75 text-xs uppercase tracking-widest mb-3">
+                        {featuredWorks[0].role || 'Author'}
+                      </p>
+                      <h3 className="text-canvas font-serif text-2xl sm:text-4xl mb-5 leading-[1.15] max-w-xl group-hover:text-white transition-colors">
+                        {featuredWorks[0].title}
+                      </h3>
+                      <span className="text-white text-xs uppercase tracking-widest font-medium inline-flex items-center gap-2 border-b border-white/40 group-hover:border-white pb-1 transition-colors">
+                        Read Entry &amp; Citation
+                        <ArrowRight
+                          size={14}
+                          className="group-hover:translate-x-1 transition-transform"
+                        />
                       </span>
                     </div>
                   </div>
                 </Link>
               </motion.div>
 
-              {/* Secondary Stack */}
-              <div className="md:col-span-5 flex flex-col gap-6 lg:gap-8">
+              {/* Secondary Stacked Works — Clean Unboxed Editorial Cards */}
+              <div className="lg:col-span-5 flex flex-col gap-8">
                 {featuredWorks.slice(1, 3).map((work, idx) => (
-                  <motion.div
+                  <motion.article
                     key={work.id || idx}
-                    initial={{ opacity: 0, y: 40 }}
+                    initial={{ opacity: 0, y: 28 }}
                     whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true, margin: '-100px' }}
-                    transition={{ duration: 1, delay: 0.15 * (idx + 1), ease: easeCurve }}
-                    className="flex-1"
+                    viewport={{ once: true, margin: '-80px' }}
+                    transition={{ duration: 0.85, delay: 0.1 * (idx + 1), ease: EDITORIAL_EASE }}
+                    className="flex-1 flex flex-col"
                   >
-                    <Link
-                      to={`/works/${work.id}`}
-                      className="group block relative overflow-hidden rounded-[2.5rem] h-full min-h-[350px] bg-zinc-100 border border-border-subtle"
-                    >
-                      {work.coverImageUrl ? (
-                        <ResponsiveImage
-                          src={work.coverImageUrl}
-                          alt={work.title}
-                          className="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-105 group-hover:brightness-110"
-                        />
-                      ) : (
-                        <div className="w-full h-full bg-zinc-800" />
-                      )}
-                      <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-transparent opacity-80 group-hover:opacity-90 transition-opacity duration-700" />
-
-                      {work.year && (
-                        <div className="absolute top-6 left-6 z-10 bg-white/10 backdrop-blur-md border border-white/20 text-white text-[10px] font-semibold uppercase tracking-widest px-3 py-1 rounded-full">
-                          {work.year}
-                        </div>
-                      )}
-
-                      <div className="absolute inset-0 p-8 flex flex-col justify-end z-10">
-                        <span className="text-canvas/70 text-[10px] uppercase tracking-widest font-semibold mb-3 block transform translate-y-4 group-hover:translate-y-0 transition-transform duration-700 ease-out">
-                          {work.category}
-                        </span>
-                        <h4 className="text-canvas font-serif text-3xl transform translate-y-4 group-hover:translate-y-0 transition-transform duration-700 delay-75 ease-out mb-1 group-hover:text-white leading-tight">
-                          {work.title}
-                        </h4>
-                        <div className="h-0 overflow-hidden group-hover:h-6 transition-all duration-700 ease-out flex items-center mt-1">
-                          <span className="text-white/80 text-xs font-medium flex items-center gap-1.5 transform translate-y-2 opacity-0 group-hover:translate-y-0 group-hover:opacity-100 transition-all duration-700 delay-150">
-                            View Details <ArrowUpRight size={14} />
-                          </span>
-                        </div>
+                    <Link to={`/works/${work.id}`} className="group block flex-1 flex flex-col">
+                      <div className="relative overflow-hidden rounded-2xl aspect-[16/10] bg-zinc-100 border border-border-subtle mb-4">
+                        {work.coverImageUrl ? (
+                          <ResponsiveImage
+                            src={work.coverImageUrl}
+                            alt={work.title}
+                            className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+                          />
+                        ) : (
+                          <div className="w-full h-full bg-zinc-200" />
+                        )}
                       </div>
+                      <div className="flex items-center justify-between text-[11px] font-mono uppercase tracking-wider text-ink-muted mb-2">
+                        <span>{work.category}</span>
+                        {work.year && <span className="tabular-nums">{work.year}</span>}
+                      </div>
+                      <h3 className="font-serif text-xl sm:text-2xl text-ink leading-snug group-hover:text-ink-muted transition-colors line-clamp-2 mb-2">
+                        {work.title}
+                      </h3>
+                      <span className="mt-auto inline-flex items-center gap-1.5 text-xs font-medium text-ink pt-1">
+                        View Archive Entry
+                        <ArrowUpRight
+                          size={14}
+                          className="group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform"
+                        />
+                      </span>
                     </Link>
-                  </motion.div>
+                  </motion.article>
                 ))}
-
-                {/* Fill empty spots if less than 3 works */}
-                {featuredWorks.length === 2 && (
-                  <div className="flex-1 rounded-[2.5rem] border-2 border-dashed border-border-subtle flex items-center justify-center p-8 text-center text-ink-muted font-light">
-                    More works arriving soon
-                  </div>
-                )}
               </div>
             </>
           ) : (
-            <div className="col-span-12 py-32 text-center text-ink-muted font-light border border-dashed border-border-subtle rounded-3xl">
+            <div className="col-span-12 py-24 text-center text-ink-muted font-light border border-dashed border-border-subtle rounded-2xl">
               Archive is currently being updated.
             </div>
           )}
         </div>
       </section>
 
-      {/* Audio Showcase / Audition Bar */}
+      {/* Architectural Interlude: Concert Hall Banner */}
       <section className="max-w-7xl mx-auto px-6 sm:px-12 pb-24">
-        <div className="bg-surface border border-border-subtle rounded-3xl p-8 sm:p-12 shadow-sm">
-          <div className="flex flex-col md:flex-row md:items-end justify-between mb-8 gap-6">
-            <div>
-              <span className="text-xs uppercase tracking-widest font-semibold text-ink-muted mb-2 flex items-center gap-2">
-                <Music size={14} /> Sonic Audition
-              </span>
-              <h3 className="font-serif text-3xl sm:text-4xl text-ink">
-                Audition Key Repertoire
-              </h3>
-            </div>
+        <div className="relative rounded-2xl overflow-hidden aspect-[16/7] min-h-[260px] bg-zinc-900 border border-border-subtle">
+          <ParallaxFrame className="w-full h-full" offset={26}>
+            <ResponsiveImage
+              src={EDITORIAL_MEDIA.choralHall}
+              alt="Wood-paneled concert hall interior with choral risers and grand piano"
+              className="w-full h-full object-cover"
+            />
+          </ParallaxFrame>
+          <div className="absolute inset-0 bg-gradient-to-r from-black/80 via-black/45 to-transparent pointer-events-none" />
+          <div className="absolute inset-0 p-8 sm:p-14 flex flex-col justify-center max-w-2xl z-10">
+            <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-zinc-300 mb-3">
+              Choral Direction &amp; Pedagogy
+            </p>
+            <h2 className="font-serif text-2xl sm:text-4xl text-canvas leading-tight mb-5">
+              Bridging classical choral architecture with living Nigerian musical traditions.
+            </h2>
             <Link
-              to="/works"
-              className="text-xs uppercase tracking-widest font-semibold text-ink hover:text-ink-muted transition-colors flex items-center gap-1.5"
+              to="/about"
+              className="inline-flex items-center gap-2 text-xs uppercase tracking-widest font-medium text-canvas border-b border-white/40 hover:border-white pb-1 w-fit transition-colors"
             >
-              Browse Complete Catalog <ArrowRight size={14} />
+              Read Full Biography <ArrowRight size={14} />
             </Link>
           </div>
+        </div>
+      </section>
 
-          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      {/* Verified Academic Profiles — Clean Hairline Ledger */}
+      <section className="max-w-7xl mx-auto px-6 sm:px-12 pb-28">
+        <RuleDraw className="mb-12" />
+        <div className="flex flex-col md:flex-row md:items-end justify-between mb-10 gap-4">
+          <div>
+            <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-accent mb-2">
+              02 · Verified Records
+            </p>
+            <h2 className="font-serif text-3xl sm:text-4xl text-ink tracking-tight">
+              Academic Profiles &amp; Databases
+            </h2>
+          </div>
+          <p className="text-sm text-ink-muted font-light max-w-md">
+            Direct institutional links to peer-reviewed citations, DOIs, and full-text deposits.
+          </p>
+        </div>
+
+        <div className="grid sm:grid-cols-2 lg:grid-cols-4 border-y border-border-subtle divide-y sm:divide-y-0 sm:divide-x divide-border-subtle">
+          {[
+            { title: 'Google Scholar', meta: 'ID: nTSKdToAAAAJ', url: SCHOLAR_LINKS.googleScholar },
+            { title: 'ResearchGate', meta: 'Micheal-Bakare-3', url: SCHOLAR_LINKS.researchGate },
+            { title: 'ORCID Registry', meta: SCHOLAR_PROFILE.orcidId, url: SCHOLAR_LINKS.orcid },
+            { title: 'JOMUSCOM', meta: 'Vol. 2, No. 5 (2026)', url: SCHOLAR_LINKS.jomuscom },
+          ].map((profile, idx) => (
+            <a
+              key={idx}
+              href={profile.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={`py-7 ${idx === 0 ? 'sm:pr-6' : 'sm:px-6'} flex items-center justify-between gap-3 group hover:bg-surface/70 transition-colors ${
+                idx >= 2 ? 'lg:border-t-0 sm:border-t border-border-subtle' : ''
+              }`}
+            >
+              <div className="min-w-0">
+                <h3 className="font-serif text-lg text-ink group-hover:text-accent transition-colors truncate">
+                  {profile.title}
+                </h3>
+                <p className="font-mono text-[11px] text-ink-muted truncate mt-1 tabular-nums">
+                  {profile.meta}
+                </p>
+              </div>
+              <ArrowUpRight
+                size={17}
+                className="text-ink-muted group-hover:text-ink group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all shrink-0"
+              />
+            </a>
+          ))}
+        </div>
+      </section>
+
+      {/* Dark Featured Areas: Consulting, Shop & Media */}
+      <section className="bg-ink text-canvas py-28 md:py-36">
+        <div className="max-w-7xl mx-auto px-6 sm:px-12">
+          <ScrollReveal className="mb-16 max-w-2xl">
+            <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-zinc-400 mb-3">
+              03 · Practice &amp; Editions
+            </p>
+            <h2 className="font-serif text-3xl sm:text-5xl text-canvas leading-tight">
+              Scholarship, performance &amp; curated editions.
+            </h2>
+          </ScrollReveal>
+
+          <div className="grid md:grid-cols-3 border-t border-zinc-800 divide-y md:divide-y-0 md:divide-x divide-zinc-800">
             {[
               {
-                title: 'Celestial Echoes',
-                genre: 'Symphonic Suite',
-                url: '/audio/celestial-echoes-preview.wav',
-                cover: 'https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?auto=format&fit=crop&q=80&w=300',
+                num: '01',
+                to: '/services',
+                icon: ArrowUpRight,
+                title: 'Consulting & Lectures',
+                desc: 'Early childhood music education consulting, choral composition and direction, guest lectures, and collaborative musicological research.',
+                cta: 'Explore Services',
               },
               {
-                title: 'The Horizon Divide',
-                genre: 'Hybrid Film OST',
-                url: '/audio/horizon-divide-preview.wav',
-                cover: 'https://images.unsplash.com/photo-1514525253161-7a46d19cd819?auto=format&fit=crop&q=80&w=300',
+                num: '02',
+                to: '/shop',
+                icon: ShoppingBag,
+                title: 'Shop & Editions',
+                desc: 'Purchase engraved choral scores, Yorùbá liturgical folios, pedagogy workbooks, and audio editions securely via Paystack.',
+                cta: 'Visit Shop',
               },
               {
-                title: 'Nocturne in C Minor',
-                genre: 'Solo Grand Piano',
-                url: '/audio/nocturnes-preview.wav',
-                cover: 'https://images.unsplash.com/photo-1520523839898-507125cd53c1?auto=format&fit=crop&q=80&w=300',
+                num: '03',
+                to: '/media',
+                icon: Library,
+                title: 'Media & Press Kit',
+                desc: 'Explore featured scholarly articles, official portraits, and press highlights connected to Dr. Bakare’s research and leadership.',
+                cta: 'View Media',
               },
-              {
-                title: 'Chamber Fantasy',
-                genre: 'String Sextet & Harp',
-                url: '/audio/chamber-fantasy-preview.wav',
-                cover: 'https://images.unsplash.com/photo-1465847899084-d164df4dedc6?auto=format&fit=crop&q=80&w=300',
-              },
-            ].map((track, idx) => {
-              const isThisPlaying = currentTrack?.url === track.url && isPlaying;
+            ].map((card, idx) => {
+              const Icon = card.icon;
               return (
-                <div
-                  key={idx}
-                  onClick={() =>
-                    playTrack({
-                      title: track.title,
-                      artist: 'Michael Bakare',
-                      url: track.url,
-                      coverUrl: track.cover,
-                    })
-                  }
-                  className={`p-4 rounded-2xl border transition-all cursor-pointer flex items-center gap-3.5 group ${
-                    isThisPlaying
-                      ? 'bg-ink text-canvas border-ink shadow-md'
-                      : 'bg-canvas border-border-subtle hover:border-ink/50 text-ink'
-                  }`}
+                <motion.div
+                  key={card.num}
+                  initial={{ opacity: 0, y: 24 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, margin: '-80px' }}
+                  transition={{ duration: 0.75, delay: idx * 0.1, ease: EDITORIAL_EASE }}
+                  className="flex flex-col"
                 >
-                  <button
-                    className={`w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0 transition-transform group-hover:scale-105 ${
-                      isThisPlaying ? 'bg-canvas text-ink' : 'bg-surface text-ink border border-border-subtle'
+                  <Link
+                    to={card.to}
+                    className={`group flex flex-col justify-between h-full py-10 ${
+                      idx === 0 ? 'md:pr-10' : idx === 2 ? 'md:pl-10' : 'md:px-10'
                     }`}
-                    aria-label={isThisPlaying ? `Pause ${track.title}` : `Play ${track.title}`}
                   >
-                    {isThisPlaying ? <Pause size={16} fill="currentColor" /> : <Play size={16} fill="currentColor" className="ml-0.5" />}
-                  </button>
-                  <div className="min-w-0 flex-1">
-                    <h4 className="font-serif text-sm font-medium truncate">{track.title}</h4>
-                    <p className={`text-[10px] uppercase tracking-wider font-mono truncate mt-0.5 ${isThisPlaying ? 'text-zinc-400' : 'text-ink-muted'}`}>
-                      {track.genre}
-                    </p>
-                  </div>
-                </div>
+                    <div>
+                      <div className="flex items-center justify-between mb-12">
+                        <span className="font-mono text-xs text-zinc-500">{card.num}</span>
+                        <div className="w-11 h-11 rounded-full border border-zinc-700 text-canvas flex items-center justify-center group-hover:bg-canvas group-hover:text-ink group-hover:border-canvas transition-all duration-300">
+                          <Icon size={18} />
+                        </div>
+                      </div>
+                      <h3 className="font-serif text-3xl text-canvas mb-4 group-hover:text-white transition-colors">
+                        {card.title}
+                      </h3>
+                      <p className="text-zinc-400 font-light leading-relaxed text-sm sm:text-base mb-10">
+                        {card.desc}
+                      </p>
+                    </div>
+                    <span className="text-xs uppercase tracking-widest font-medium text-canvas inline-flex items-center gap-2 border-b border-zinc-700 group-hover:border-canvas pb-1 w-fit transition-colors">
+                      {card.cta}
+                      <ArrowRight
+                        size={14}
+                        className="group-hover:translate-x-1 transition-transform"
+                      />
+                    </span>
+                  </Link>
+                </motion.div>
               );
             })}
           </div>
         </div>
       </section>
 
-      {/* Featured Areas (Services & Store) */}
-      <section className="bg-ink text-canvas py-32 rounded-t-[3rem]">
-        <div className="max-w-7xl mx-auto px-6 sm:px-12 grid md:grid-cols-2 gap-8 lg:gap-12">
-          <motion.div
-            initial={{ opacity: 0, y: 40 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: '-100px' }}
-            transition={{ duration: 1, ease: easeCurve }}
-          >
-            <Link to="/services" className="block h-full group">
-              <div className="h-full bg-zinc-900/50 border border-zinc-800 p-10 md:p-14 rounded-[2rem] transition-colors duration-500 hover:bg-zinc-800 flex flex-col justify-between items-start">
-                <div className="w-14 h-14 bg-canvas text-ink rounded-full flex items-center justify-center mb-16 group-hover:scale-110 transition-transform duration-500">
-                  <ArrowUpRight size={24} />
-                </div>
-                <div>
-                  <h2 className="font-serif text-3xl md:text-4xl mb-6 text-canvas group-hover:text-zinc-200 transition-colors">
-                    Professional Services
-                  </h2>
-                  <p className="text-zinc-400 mb-10 leading-relaxed font-light text-lg max-w-md">
-                    Bespoke musical direction, composition, and strategic creative consulting tailored
-                    for high-level industry engagements.
-                  </p>
-                  <span className="text-sm uppercase tracking-widest font-semibold pb-1 border-b border-zinc-600 group-hover:border-white transition-colors">
-                    Explore Services
-                  </span>
-                </div>
-              </div>
-            </Link>
-          </motion.div>
-
-          <motion.div
-            initial={{ opacity: 0, y: 40 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: '-100px' }}
-            transition={{ duration: 1, delay: 0.15, ease: easeCurve }}
-          >
-            <Link to="/store" className="block h-full group">
-              <div className="h-full bg-zinc-900/50 border border-zinc-800 p-10 md:p-14 rounded-[2rem] transition-colors duration-500 hover:bg-zinc-800 flex flex-col justify-between items-start">
-                <div className="w-14 h-14 bg-canvas text-ink rounded-full flex items-center justify-center mb-16 group-hover:scale-110 transition-transform duration-500">
-                  <Library size={24} />
-                </div>
-                <div>
-                  <h2 className="font-serif text-3xl md:text-4xl mb-6 text-canvas group-hover:text-zinc-200 transition-colors">
-                    Store & Publications
-                  </h2>
-                  <p className="text-zinc-400 mb-10 leading-relaxed font-light text-lg max-w-md">
-                    Securely acquire premium masterclasses, published scores, and exclusive digital
-                    assets directly from the archive.
-                  </p>
-                  <span className="text-sm uppercase tracking-widest font-semibold pb-1 border-b border-zinc-600 group-hover:border-white transition-colors">
-                    Visit Store
-                  </span>
-                </div>
-              </div>
-            </Link>
-          </motion.div>
-        </div>
-      </section>
-
-      {/* Testimonials Carousel - dynamically updated by Admin portal */}
-      <section className="bg-canvas border-t border-border-subtle py-32 md:py-48 overflow-hidden">
+      {/* Research Pillars / Live Collaborator Notes */}
+      <section className="bg-canvas py-28 md:py-36 overflow-hidden">
         <div className="max-w-4xl mx-auto px-6 sm:px-12 text-center">
           <ScrollReveal>
-            <h2 className="text-xs uppercase tracking-widest font-semibold text-ink-muted mb-16">
-              Words from Collaborators
-            </h2>
+            <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-accent mb-12">
+              {hasLiveTestimonials ? 'Words from Collaborators' : 'Core Research & Practice Pillars'}
+            </p>
           </ScrollReveal>
 
           <div className="relative">
             <AnimatePresence mode="wait">
               <motion.div
-                key={activeTestimonialIdx}
-                initial={{ opacity: 0, y: 20 }}
+                key={activeIdx}
+                drag="x"
+                dragConstraints={{ left: 0, right: 0 }}
+                dragElastic={0.18}
+                onDragEnd={(_, info) => {
+                  if (info.offset.x < -60) nextHighlight();
+                  if (info.offset.x > 60) prevHighlight();
+                }}
+                initial={{ opacity: 0, y: 16 }}
                 animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -20 }}
-                transition={{ duration: 0.5, ease: easeCurve }}
-                className="flex flex-col items-center bg-surface border border-border-subtle p-10 md:p-16 rounded-[2.5rem]"
+                exit={{ opacity: 0, y: -16 }}
+                transition={{ duration: 0.45, ease: EDITORIAL_EASE }}
+                className="flex flex-col items-center py-6 cursor-grab active:cursor-grabbing select-none"
               >
-                <div className="text-ink-muted text-6xl font-serif leading-none mb-8 opacity-20">"</div>
-                <p className="text-ink text-2xl md:text-3xl font-light leading-relaxed mb-12 italic">
-                  {activeTestimonial.quote}
-                </p>
-                <div className="flex flex-col items-center gap-4">
-                  <div className="w-14 h-14 bg-zinc-100 rounded-full flex items-center justify-center text-ink font-serif text-xl mb-2 font-medium">
-                    {activeTestimonial.author ? activeTestimonial.author.charAt(0) : 'M'}
-                  </div>
-                  <div>
-                    <h4 className="text-ink font-semibold tracking-wide text-sm uppercase">
-                      {activeTestimonial.author}
-                    </h4>
-                    {activeTestimonial.role && (
-                      <p className="text-ink-muted text-xs tracking-widest uppercase mt-1">
-                        {activeTestimonial.role}
-                      </p>
-                    )}
-                  </div>
+                <BookOpen size={20} className="text-accent mb-8" />
+                <blockquote className="font-serif italic text-2xl sm:text-3xl md:text-4xl text-ink font-normal leading-[1.35] mb-10 max-w-3xl">
+                  “{activeItem.quote}”
+                </blockquote>
+                <div className="space-y-1.5">
+                  <p className="text-xs font-semibold tracking-[0.18em] uppercase text-ink">
+                    {activeItem.author}
+                  </p>
+                  {activeItem.role && (
+                    <p className="font-mono text-[11px] text-ink-muted tracking-wider">
+                      {activeItem.role}
+                    </p>
+                  )}
                 </div>
               </motion.div>
             </AnimatePresence>
 
-            {/* Controls */}
             <div className="flex items-center justify-center gap-6 mt-12">
               <button
-                onClick={prevTestimonial}
-                className="w-12 h-12 rounded-full border border-border-subtle flex items-center justify-center text-ink-muted hover:text-ink hover:border-ink transition-all hover:bg-zinc-50 group"
-                aria-label="Previous testimonial"
+                type="button"
+                onClick={prevHighlight}
+                className="w-11 h-11 rounded-full border border-border-subtle flex items-center justify-center text-ink-muted hover:text-ink hover:border-ink transition-colors"
+                aria-label="Previous highlight"
               >
-                <ChevronLeft
-                  size={20}
-                  className="group-hover:-translate-x-0.5 transition-transform"
-                />
+                <ChevronLeft size={18} />
               </button>
 
-              <div className="flex gap-2">
-                {testimonials.map((_, idx) => (
-                  <button
-                    key={idx}
-                    onClick={() => setCurrentTestimonial(idx)}
-                    className={`h-2 rounded-full transition-all duration-300 ${
-                      idx === activeTestimonialIdx
-                        ? 'bg-ink w-8'
-                        : 'bg-border-subtle hover:bg-ink-muted w-2'
-                    }`}
-                    aria-label={`View testimonial ${idx + 1}`}
-                  />
-                ))}
+              <div className="flex items-center gap-2 font-mono text-xs text-ink-muted tabular-nums">
+                <span className="text-ink font-medium">0{activeIdx + 1}</span>
+                <span>/</span>
+                <span>0{totalHighlights}</span>
               </div>
 
               <button
-                onClick={nextTestimonial}
-                className="w-12 h-12 rounded-full border border-border-subtle flex items-center justify-center text-ink-muted hover:text-ink hover:border-ink transition-all hover:bg-zinc-50 group"
-                aria-label="Next testimonial"
+                type="button"
+                onClick={nextHighlight}
+                className="w-11 h-11 rounded-full border border-border-subtle flex items-center justify-center text-ink-muted hover:text-ink hover:border-ink transition-colors"
+                aria-label="Next highlight"
               >
-                <ChevronRight
-                  size={20}
-                  className="group-hover:translate-x-0.5 transition-transform"
-                />
+                <ChevronRight size={18} />
               </button>
             </div>
           </div>
         </div>
-      </section>
-
-      {/* Legacy Teaser */}
-      <section className="max-w-7xl mx-auto px-6 sm:px-12 py-32 md:py-48 text-center overflow-hidden">
-        <motion.div
-          initial={{ opacity: 0, y: 40 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: '-100px' }}
-          transition={{ duration: 1, ease: easeCurve }}
-        >
-          <h2 className="text-xs uppercase tracking-widest font-semibold text-ink-muted mb-8">
-            The Legacy
-          </h2>
-        </motion.div>
-
-        <motion.h3
-          className="font-serif text-3xl md:text-5xl max-w-4xl mx-auto leading-tight mb-16 flex flex-wrap justify-center text-ink"
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, margin: '-100px' }}
-          variants={{
-            visible: {
-              transition: {
-                staggerChildren: 0.03,
-              },
-            },
-          }}
-        >
-          {`"A dedication to clean editorial sophistication, contemporary human-centered design, and refined cultural impact."`
-            .split(' ')
-            .map((word, idx) => (
-              <motion.span
-                key={idx}
-                className="inline-block mx-[0.15em] mb-2"
-                variants={{
-                  hidden: { opacity: 0, filter: 'blur(4px)', y: 10 },
-                  visible: {
-                    opacity: 1,
-                    filter: 'blur(0px)',
-                    y: 0,
-                    transition: { duration: 1, ease: easeCurve },
-                  },
-                }}
-              >
-                {word}
-              </motion.span>
-            ))}
-        </motion.h3>
-
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: '-100px' }}
-          transition={{ duration: 1, delay: 0.6, ease: easeCurve }}
-        >
-          <Link
-            to="/about"
-            className="inline-flex items-center justify-center bg-ink text-canvas px-10 py-5 rounded-full font-medium text-sm hover:bg-zinc-800 transition-colors group"
-          >
-            Read Full Biography
-          </Link>
-        </motion.div>
       </section>
     </div>
   );

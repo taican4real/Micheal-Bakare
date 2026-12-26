@@ -1,76 +1,319 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Global Safety Net
+    // Global Safety Net (Default Deny)
     match /{document=**} {
       allow read, write: if false;
     }
 
+    // Core Helpers
     function isSignedIn() {
       return request.auth != null;
     }
-    
-    function isAdmin() {
-      return isSignedIn() && (request.auth.token.email == 'taican4real@gmail.com' || exists(/databases/$(database)/documents/users/$(request.auth.uid)));
-    }
-    
-    function incoming() { return request.resource.data; }
-    function isValidId(id) { return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_-]+$'); }
 
-    match /users/{userId} {
-      allow read: if isSignedIn() && (request.auth.uid == userId || isAdmin());
-      allow write: if isAdmin();
+    function isAdmin() {
+      return isSignedIn() && (
+        (request.auth.token.email == 'taican4real@gmail.com' && request.auth.token.email_verified == true) ||
+        exists(/databases/$(database)/documents/users/$(request.auth.uid))
+      );
     }
-    
-    match /portfolio/{itemId} { allow read: if true; allow write: if isAdmin(); }
-    match /services/{itemId} { allow read: if true; allow write: if isAdmin(); }
-    match /products/{itemId} { allow read: if true; allow write: if isAdmin(); }
-    
-    match /orders/{orderId} {
-      allow get: if true;
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_-]+$');
+    }
+
+    function isValidGenericDoc(data) {
+      return data is map && data.keys().size() <= 40;
+    }
+
+    function isValidPortfolioItem(data) {
+      return data is map
+        && data.keys().size() <= 40
+        && (!('title' in data) || (data.title is string && data.title.size() <= 300))
+        && (!('category' in data) || (data.category is string && data.category.size() <= 120))
+        && (!('status' in data) || (data.status is string && data.status in ['published', 'draft', 'Active', 'Inactive']));
+    }
+
+    function isValidServiceItem(data) {
+      return data is map
+        && data.keys().size() <= 40
+        && (!('title' in data) || (data.title is string && data.title.size() <= 300))
+        && (!('category' in data) || (data.category is string && data.category.size() <= 120))
+        && (!('status' in data) || (data.status is string && data.status in ['active', 'inactive', 'Active', 'Inactive']));
+    }
+
+    function isValidProductItem(data) {
+      return data is map
+        && data.keys().size() <= 40
+        && (!('title' in data) || (data.title is string && data.title.size() >= 1 && data.title.size() <= 300))
+        && (!('description' in data) || (data.description is string && data.description.size() <= 8000))
+        && (!('category' in data) || (data.category is string && data.category.size() <= 120))
+        && (!('price' in data) || (data.price is number && data.price >= 0 && data.price <= 100000000))
+        && (!('stock' in data) || (data.stock is number && data.stock >= 0 && data.stock <= 1000000))
+        && (!('sku' in data) || (data.sku is string && data.sku.size() <= 64))
+        && (!('fulfillmentType' in data) || (data.fulfillmentType is string && data.fulfillmentType in ['digital', 'physical']))
+        && (!('currency' in data) || (data.currency is string && data.currency in ['USD', 'NGN', 'GBP', 'EUR']))
+        && (!('coverImageUrl' in data) || (data.coverImageUrl is string && data.coverImageUrl.size() <= 1000))
+        && (!('previewUrl' in data) || (data.previewUrl is string && data.previewUrl.size() <= 1000))
+        && (!('downloadUrl' in data) || (data.downloadUrl is string && data.downloadUrl.size() <= 1000))
+        && (!('storagePath' in data) || (data.storagePath is string && data.storagePath.size() <= 500))
+        && (!('features' in data) || (data.features is list && data.features.size() <= 30))
+        && (!('status' in data) || (data.status is string && data.status in ['active', 'draft', 'inactive', 'Active', 'Inactive']));
+    }
+
+    function isValidOrderCreate(data) {
+      return data.keys().hasAll([
+          'customerName', 'customerEmail', 'items', 'totalAmount', 'currency',
+          'status', 'accessKey', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'customerName', 'customerEmail', 'customerPhone', 'shippingAddress',
+          'items', 'totalAmount', 'currency', 'status', 'paymentProvider',
+          'paymentReference', 'paymentStatus', 'accessKey', 'createdAt', 'updatedAt'
+        ])
+        && data.status == 'PENDING'
+        && data.customerName is string && data.customerName.size() >= 1 && data.customerName.size() <= 150
+        && data.customerEmail is string && data.customerEmail.size() >= 3 && data.customerEmail.size() <= 150
+        && data.customerEmail.matches('^[^@]+@[^@]+\\.[^@]+$')
+        && (!('customerPhone' in data) || (data.customerPhone is string && data.customerPhone.size() <= 40))
+        && (!('shippingAddress' in data) || (data.shippingAddress is string && data.shippingAddress.size() <= 500))
+        && (!('paymentProvider' in data) || (data.paymentProvider is string && data.paymentProvider in ['paystack', 'manual']))
+        && (!('paymentReference' in data) || (data.paymentReference is string && data.paymentReference.size() <= 128 && data.paymentReference.matches('^[a-zA-Z0-9_-]+$')))
+        && (!('paymentStatus' in data) || (data.paymentStatus is string && data.paymentStatus == 'UNPAID'))
+        && data.items is list && data.items.size() >= 1 && data.items.size() <= 50
+        && data.items[0] is map
+        && data.totalAmount is number && data.totalAmount >= 0 && data.totalAmount <= 100000000
+        && data.currency is string && data.currency in ['USD', 'NGN', 'GBP', 'EUR']
+        && data.accessKey is string && data.accessKey.size() >= 8 && data.accessKey.size() <= 128
+        && data.createdAt == request.time
+        && data.updatedAt == request.time;
+    }
+
+    function isValidOrderUpdate(data) {
+      return data is map
+        && data.status is string && data.status in ['PENDING', 'PAID', 'COMPLETED', 'CANCELLED']
+        && (!('paymentStatus' in data) || (data.paymentStatus is string && data.paymentStatus in ['UNPAID', 'PAID', 'FAILED', 'REFUNDED']))
+        && (!('paymentChannel' in data) || (data.paymentChannel is string && data.paymentChannel.size() <= 64))
+        && (!('paymentReference' in data) || (data.paymentReference is string && data.paymentReference.size() <= 128))
+        && (!('paidAt' in data) || (data.paidAt is string && data.paidAt.size() <= 64))
+        && (!('totalAmount' in data) || (data.totalAmount is number && data.totalAmount >= 0 && data.totalAmount <= 100000000))
+        && (!('updatedAt' in data) || data.updatedAt == request.time);
+    }
+
+    function isValidQuoteCreate(data) {
+      return data.keys().hasAll([
+          'name', 'email', 'service', 'projectDescription', 'status', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'name', 'email', 'phone', 'organisation', 'service', 'projectDescription',
+          'preferredDate', 'budgetRange', 'location', 'additionalRequirements',
+          'fileUploadUrl', 'status', 'createdAt', 'updatedAt'
+        ])
+        && data.status == 'NEW'
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 150
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 150
+        && data.email.matches('^[^@]+@[^@]+\\.[^@]+$')
+        && data['service'] is string && data['service'].size() >= 1 && data['service'].size() <= 200
+        && data.projectDescription is string && data.projectDescription.size() >= 1 && data.projectDescription.size() <= 5000
+        && (!('phone' in data) || (data.phone is string && data.phone.size() <= 60))
+        && (!('organisation' in data) || (data.organisation is string && data.organisation.size() <= 200))
+        && (!('preferredDate' in data) || (data.preferredDate is string && data.preferredDate.size() <= 120))
+        && (!('budgetRange' in data) || (data.budgetRange is string && data.budgetRange.size() <= 120))
+        && (!('location' in data) || (data.location is string && data.location.size() <= 200))
+        && (!('additionalRequirements' in data) || (data.additionalRequirements is string && data.additionalRequirements.size() <= 3000))
+        && (!('fileUploadUrl' in data) || (data.fileUploadUrl is string && data.fileUploadUrl.size() <= 1000))
+        && data.createdAt == request.time
+        && data.updatedAt == request.time;
+    }
+
+    function isValidQuoteUpdate(data) {
+      return data is map
+        && data.status is string
+        && data.status in ['NEW', 'REVIEWING', 'CONTACTED', 'QUOTED', 'ACCEPTED', 'DECLINED', 'COMPLETED', 'CANCELLED']
+        && (!('name' in data) || (data.name is string && data.name.size() <= 150))
+        && (!('email' in data) || (data.email is string && data.email.size() <= 150))
+        && (!('updatedAt' in data) || data.updatedAt == request.time);
+    }
+
+    function isValidSubscriberCreate(data) {
+      return data.keys().hasAll(['email', 'subscribedAt'])
+        && data.keys().hasOnly(['email', 'subscribedAt'])
+        && data.email is string
+        && data.email.size() >= 3
+        && data.email.size() <= 150
+        && data.email.matches('^[^@]+@[^@]+\\.[^@]+$')
+        && data.subscribedAt == request.time;
+    }
+
+    // Admin Users
+    match /users/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && (request.auth.uid == userId || isAdmin());
       allow list: if isAdmin();
-      allow create: if incoming().status == 'PENDING' && incoming().keys().hasAll(['customerEmail', 'customerName', 'totalAmount']);
-      allow update: if isAdmin();
-      allow delete: if isAdmin();
-      
+      allow create, update: if isAdmin() && isValidId(userId) && isValidGenericDoc(incoming());
+      allow delete: if isAdmin() && isValidId(userId);
+    }
+
+    // Core Public Catalog Collections
+    match /portfolio/{itemId} {
+      allow get: if isValidId(itemId);
+      allow list: if true;
+      allow create, update: if isAdmin() && isValidId(itemId) && isValidPortfolioItem(incoming());
+      allow delete: if isAdmin() && isValidId(itemId);
+    }
+
+    match /services/{itemId} {
+      allow get: if isValidId(itemId);
+      allow list: if true;
+      allow create, update: if isAdmin() && isValidId(itemId) && isValidServiceItem(incoming());
+      allow delete: if isAdmin() && isValidId(itemId);
+    }
+
+    match /products/{itemId} {
+      allow get: if isValidId(itemId);
+      allow list: if true;
+      allow create, update: if isAdmin() && isValidId(itemId) && isValidProductItem(incoming());
+      allow delete: if isAdmin() && isValidId(itemId);
+    }
+
+    // Orders (guest checkout by unenumerable document ID; admin manages list & fulfillment)
+    match /orders/{orderId} {
+      allow get: if isValidId(orderId);
+      allow list: if isAdmin();
+      allow create: if isValidId(orderId) && isValidOrderCreate(incoming());
+      allow update: if isAdmin() && isValidId(orderId) && isValidOrderUpdate(incoming());
+      allow delete: if isAdmin() && isValidId(orderId);
+
       match /downloads/{downloadId} {
-        allow read, write: if isAdmin(); // Server-side admin SDK handles actual downloads logging
+        allow get, list: if isAdmin();
+        allow create, update, delete: if isAdmin() && isValidId(orderId) && isValidId(downloadId);
       }
     }
-    
+
+    // Inbound Quote Requests
     match /quotes/{quoteId} {
-      allow get, list: if isAdmin();
-      allow create: if incoming().status == 'NEW' && incoming().keys().hasAll(['name', 'email', 'serviceName']) && incoming().name.size() < 100 && incoming().email.size() < 100;
-      allow update, delete: if isAdmin();
+      allow get: if isAdmin() && isValidId(quoteId);
+      allow list: if isAdmin();
+      allow create: if isValidId(quoteId) && isValidQuoteCreate(incoming());
+      allow update: if isAdmin() && isValidId(quoteId) && isValidQuoteUpdate(incoming());
+      allow delete: if isAdmin() && isValidId(quoteId);
     }
-    
-    // Generic Content & Site Settings Collections
-    match /biography/{id} { allow read: if true; allow write: if isAdmin(); }
-    match /career/{id} { allow read: if true; allow write: if isAdmin(); }
-    match /achievements/{id} { allow read: if true; allow write: if isAdmin(); }
-    match /legacy/{id} { allow read: if true; allow write: if isAdmin(); }
-    match /projects/{id} { allow read: if true; allow write: if isAdmin(); }
-    match /categories/{id} { allow read: if true; allow write: if isAdmin(); }
-    match /digitalAssets/{id} { allow read: if true; allow write: if isAdmin(); }
-    match /customers/{id} { allow read, write: if isAdmin(); }
-    match /media/{id} { allow read: if true; allow write: if isAdmin(); }
-    match /testimonials/{id} { allow read: if true; allow write: if isAdmin(); }
-    match /seo/{id} { allow read: if true; allow write: if isAdmin(); }
-    match /socialLinks/{id} { allow read: if true; allow write: if isAdmin(); }
-    match /settings/{id} { allow read: if true; allow write: if isAdmin(); }
-    
-    match /analytics/{id} { allow read, write: if isAdmin(); }
-    match /systemLogs/{id} { allow read, write: if isAdmin(); }
-    match /timelineEvents/{id} { allow read: if true; allow write: if isAdmin(); }
-  
+
+    // Newsletter Subscribers
     match /subscribers/{subscriberId} {
-      allow get, list, update, delete: if isAdmin();
-      allow create: if incoming().keys().hasAll(['email', 'subscribedAt']) &&
-                    incoming().email is string &&
-                    incoming().email.size() >= 3 &&
-                    incoming().email.size() <= 150 &&
-                    incoming().email.matches('^[^@]+@[^@]+\\.[^@]+$') &&
-                    incoming().subscribedAt == request.time;
+      allow get: if isAdmin() && isValidId(subscriberId);
+      allow list: if isAdmin();
+      allow create: if isValidId(subscriberId) && isValidSubscriberCreate(incoming());
+      allow update: if isAdmin() && isValidId(subscriberId) && isValidGenericDoc(incoming());
+      allow delete: if isAdmin() && isValidId(subscriberId);
     }
-}
+
+    // Generic Public Content & Site Settings Collections
+    match /biography/{id} {
+      allow get: if isValidId(id);
+      allow list: if true;
+      allow create, update: if isAdmin() && isValidId(id) && isValidGenericDoc(incoming());
+      allow delete: if isAdmin() && isValidId(id);
+    }
+    match /career/{id} {
+      allow get: if isValidId(id);
+      allow list: if true;
+      allow create, update: if isAdmin() && isValidId(id) && isValidGenericDoc(incoming());
+      allow delete: if isAdmin() && isValidId(id);
+    }
+    match /achievements/{id} {
+      allow get: if isValidId(id);
+      allow list: if true;
+      allow create, update: if isAdmin() && isValidId(id) && isValidGenericDoc(incoming());
+      allow delete: if isAdmin() && isValidId(id);
+    }
+    match /legacy/{id} {
+      allow get: if isValidId(id);
+      allow list: if true;
+      allow create, update: if isAdmin() && isValidId(id) && isValidGenericDoc(incoming());
+      allow delete: if isAdmin() && isValidId(id);
+    }
+    match /projects/{id} {
+      allow get: if isValidId(id);
+      allow list: if true;
+      allow create, update: if isAdmin() && isValidId(id) && isValidGenericDoc(incoming());
+      allow delete: if isAdmin() && isValidId(id);
+    }
+    match /categories/{id} {
+      allow get: if isValidId(id);
+      allow list: if true;
+      allow create, update: if isAdmin() && isValidId(id) && isValidGenericDoc(incoming());
+      allow delete: if isAdmin() && isValidId(id);
+    }
+    match /digitalAssets/{id} {
+      allow get: if isValidId(id);
+      allow list: if true;
+      allow create, update: if isAdmin() && isValidId(id) && isValidGenericDoc(incoming());
+      allow delete: if isAdmin() && isValidId(id);
+    }
+    match /media/{id} {
+      allow get: if isValidId(id);
+      allow list: if true;
+      allow create, update: if isAdmin() && isValidId(id) && isValidGenericDoc(incoming());
+      allow delete: if isAdmin() && isValidId(id);
+    }
+    match /testimonials/{id} {
+      allow get: if isValidId(id);
+      allow list: if true;
+      allow create, update: if isAdmin() && isValidId(id) && isValidGenericDoc(incoming());
+      allow delete: if isAdmin() && isValidId(id);
+    }
+    match /seo/{id} {
+      allow get: if isValidId(id);
+      allow list: if true;
+      allow create, update: if isAdmin() && isValidId(id) && isValidGenericDoc(incoming());
+      allow delete: if isAdmin() && isValidId(id);
+    }
+    match /socialLinks/{id} {
+      allow get: if isValidId(id);
+      allow list: if true;
+      allow create, update: if isAdmin() && isValidId(id) && isValidGenericDoc(incoming());
+      allow delete: if isAdmin() && isValidId(id);
+    }
+    match /settings/{id} {
+      allow get: if isValidId(id);
+      allow list: if true;
+      allow create, update: if isAdmin() && isValidId(id) && isValidGenericDoc(incoming());
+      allow delete: if isAdmin() && isValidId(id);
+    }
+    match /timelineEvents/{id} {
+      allow get: if isValidId(id);
+      allow list: if true;
+      allow create, update: if isAdmin() && isValidId(id) && isValidGenericDoc(incoming());
+      allow delete: if isAdmin() && isValidId(id);
+    }
+
+    // Admin-Only Internal & PII Collections
+    match /customers/{id} {
+      allow get: if isAdmin() && isValidId(id);
+      allow list: if isAdmin();
+      allow create, update: if isAdmin() && isValidId(id) && isValidGenericDoc(incoming());
+      allow delete: if isAdmin() && isValidId(id);
+    }
+    match /analytics/{id} {
+      allow get: if isAdmin() && isValidId(id);
+      allow list: if isAdmin();
+      allow create, update: if isAdmin() && isValidId(id) && isValidGenericDoc(incoming());
+      allow delete: if isAdmin() && isValidId(id);
+    }
+    match /systemLogs/{id} {
+      allow get: if isAdmin() && isValidId(id);
+      allow list: if isAdmin();
+      allow create, update: if isAdmin() && isValidId(id) && isValidGenericDoc(incoming());
+      allow delete: if isAdmin() && isValidId(id);
+    }
+
+    // Server-Only Payment Reconciliation Records
+    match /transactions/{id} {
+      allow read, write: if false;
+    }
+  }
 }

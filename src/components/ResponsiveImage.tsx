@@ -6,6 +6,8 @@ interface ResponsiveImageProps extends React.ComponentProps<'img'> {
   src: string;
   alt: string;
   forceEager?: boolean;
+  referrerPolicy?: string;
+  onError?: (e?: any) => void;
 }
 
 export default function ResponsiveImage({ src, alt, className, forceEager, ...props }: ResponsiveImageProps) {
