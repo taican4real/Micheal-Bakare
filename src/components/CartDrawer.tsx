@@ -21,11 +21,16 @@ export default function CartDrawer() {
 
   useEffect(() => {
     if (!isDrawerOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') closeDrawer();
     };
     window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKeyDown);
+    };
   }, [isDrawerOpen, closeDrawer]);
 
   return (
@@ -50,9 +55,9 @@ export default function CartDrawer() {
             animate={{ x: 0 }}
             exit={{ x: '100%' }}
             transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
-            className="fixed top-0 right-0 z-50 h-full w-full max-w-md bg-canvas border-l border-border-subtle flex flex-col shadow-2xl"
+            className="fixed top-0 right-0 z-50 h-[100dvh] w-full max-w-md bg-canvas border-l border-border-subtle flex flex-col shadow-2xl"
           >
-            <div className="px-6 py-5 border-b border-border-subtle flex items-center justify-between">
+            <div className="px-4 sm:px-6 py-4 sm:py-5 border-b border-border-subtle flex items-center justify-between">
               <div className="flex items-center gap-3">
                 <ShoppingBag size={18} className="text-ink" />
                 <h2 className="font-serif text-xl text-ink">
@@ -70,13 +75,13 @@ export default function CartDrawer() {
             </div>
 
             {lastAddedTitle && (
-              <div className="px-6 py-3 bg-ink text-canvas text-xs flex items-center justify-between">
+              <div className="px-4 sm:px-6 py-3 bg-ink text-canvas text-xs flex items-center justify-between">
                 <span className="truncate pr-3">Added: {lastAddedTitle}</span>
                 <span className="text-zinc-400 whitespace-nowrap">In bag</span>
               </div>
             )}
 
-            <div className="flex-1 overflow-y-auto px-6 py-6">
+            <div className="flex-1 overflow-y-auto px-4 sm:px-6 py-5 sm:py-6">
               {items.length === 0 ? (
                 <div className="h-full flex flex-col items-center justify-center text-center py-12">
                   <ShoppingBag size={36} strokeWidth={1.25} className="text-ink-muted mb-4" />
@@ -141,9 +146,9 @@ export default function CartDrawer() {
                               type="button"
                               onClick={() => product.id && updateQuantity(product.id, quantity - 1)}
                               aria-label="Decrease quantity"
-                              className="w-8 h-8 flex items-center justify-center text-ink-muted hover:text-ink transition-colors"
+                              className="w-9 h-9 flex items-center justify-center text-ink-muted hover:text-ink transition-colors"
                             >
-                              <Minus size={13} />
+                              <Minus size={14} />
                             </button>
                             <span className="w-8 text-center text-xs font-medium text-ink tabular-nums">
                               {quantity}
@@ -152,9 +157,9 @@ export default function CartDrawer() {
                               type="button"
                               onClick={() => product.id && updateQuantity(product.id, quantity + 1)}
                               aria-label="Increase quantity"
-                              className="w-8 h-8 flex items-center justify-center text-ink-muted hover:text-ink transition-colors"
+                              className="w-9 h-9 flex items-center justify-center text-ink-muted hover:text-ink transition-colors"
                             >
-                              <Plus size={13} />
+                              <Plus size={14} />
                             </button>
                           </div>
 
@@ -170,7 +175,7 @@ export default function CartDrawer() {
             </div>
 
             {items.length > 0 && (
-              <div className="border-t border-border-subtle px-6 py-6 bg-surface space-y-4">
+              <div className="border-t border-border-subtle px-4 sm:px-6 py-5 sm:py-6 bg-surface space-y-4">
                 <div className="flex items-center justify-between">
                   <span className="text-sm text-ink-muted">Subtotal</span>
                   <span className="font-serif text-2xl text-ink tabular-nums">

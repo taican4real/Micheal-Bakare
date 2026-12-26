@@ -41,13 +41,13 @@ export default function LightboxModal({ image, onClose }: LightboxModalProps) {
           exit={{ opacity: 0 }}
           transition={{ duration: 0.25 }}
           onClick={onClose}
-          className="fixed inset-0 z-[110] bg-ink/95 backdrop-blur-md flex flex-col items-center justify-center p-6 sm:p-10"
+          className="fixed inset-0 z-[110] bg-ink/95 backdrop-blur-md flex flex-col items-center justify-center p-4 sm:p-10"
         >
           <button
             type="button"
             onClick={onClose}
             aria-label="Close image viewer"
-            className="absolute top-6 right-6 w-11 h-11 rounded-full bg-white/10 hover:bg-white/20 text-canvas flex items-center justify-center transition-colors"
+            className="absolute top-4 right-4 sm:top-6 sm:right-6 w-11 h-11 rounded-full bg-white/15 hover:bg-white/25 text-canvas flex items-center justify-center transition-colors z-10"
           >
             <X size={20} />
           </button>
@@ -60,12 +60,12 @@ export default function LightboxModal({ image, onClose }: LightboxModalProps) {
             onClick={(e) => e.stopPropagation()}
             className="max-w-5xl w-full flex flex-col items-center"
           >
-            <div className="max-h-[76vh] w-full flex items-center justify-center overflow-hidden rounded-xl">
+            <div className="max-h-[70dvh] sm:max-h-[76vh] w-full flex items-center justify-center overflow-hidden rounded-xl">
               <img
                 src={image.src}
                 alt={image.alt}
                 referrerPolicy="no-referrer"
-                className="max-h-[76vh] w-auto object-contain rounded-xl shadow-2xl"
+                className="max-h-[70dvh] sm:max-h-[76vh] w-auto object-contain rounded-xl shadow-2xl"
               />
             </div>
 

@@ -120,7 +120,7 @@ export default function Works() {
       />
 
       {/* Archive Hero */}
-      <section className="max-w-7xl mx-auto px-6 sm:px-12 pt-14 pb-12 md:pt-20 md:pb-16">
+      <section className="max-w-7xl mx-auto px-4 sm:px-8 lg:px-12 pt-10 pb-10 sm:pt-14 sm:pb-12 md:pt-20 md:pb-16">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-8">
           <div className="max-w-3xl">
             <motion.p
@@ -135,7 +135,7 @@ export default function Works() {
               initial={{ opacity: 0, y: 18 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.75, ease: EDITORIAL_EASE }}
-              className="font-serif text-4xl sm:text-5xl md:text-7xl leading-[1.06] tracking-tight text-ink mb-6"
+              className="font-serif text-[2.2rem] sm:text-5xl md:text-7xl leading-[1.06] tracking-tight text-ink mb-5 sm:mb-6"
             >
               Publications &amp; Works.
             </motion.h1>
@@ -155,13 +155,13 @@ export default function Works() {
       </section>
 
       {/* Filter Tabs, Search & Grid/Index Toggle */}
-      <section className="max-w-7xl mx-auto px-6 sm:px-12 mb-12">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 border-b border-border-subtle pb-4">
+      <section className="max-w-7xl mx-auto px-4 sm:px-8 lg:px-12 mb-10 sm:mb-12">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 sm:gap-6 border-b border-border-subtle pb-3 lg:pb-0">
           {/* Underline Category Tabs */}
           <div
             role="tablist"
             aria-label="Filter works by category"
-            className="flex items-center gap-6 overflow-x-auto scrollbar-none pb-1"
+            className="flex items-center gap-5 sm:gap-6 overflow-x-auto scrollbar-none border-b border-border-subtle lg:border-b-0 -mx-4 px-4 sm:mx-0 sm:px-0"
           >
             {availableCategories.map((category) => {
               const count = categoryCounts[category] || 0;
@@ -173,7 +173,7 @@ export default function Works() {
                   role="tab"
                   aria-selected={isActive}
                   onClick={() => setActiveFilter(category)}
-                  className={`relative py-2 text-xs uppercase tracking-widest whitespace-nowrap transition-colors flex items-center gap-1.5 ${
+                  className={`relative py-3 text-xs uppercase tracking-widest whitespace-nowrap shrink-0 transition-colors flex items-center gap-1.5 ${
                     isActive
                       ? 'text-ink font-semibold'
                       : 'text-ink-muted hover:text-ink font-medium'
@@ -184,7 +184,7 @@ export default function Works() {
                   {isActive && (
                     <motion.div
                       layoutId="works-tab-underline"
-                      className="absolute -bottom-[17px] left-0 right-0 h-[2px] bg-ink"
+                      className="absolute bottom-0 left-0 right-0 h-[2px] bg-ink"
                       transition={{ type: 'spring', stiffness: 420, damping: 34 }}
                     />
                   )}
@@ -193,7 +193,7 @@ export default function Works() {
             })}
           </div>
 
-          <div className="flex items-center gap-3 shrink-0">
+          <div className="flex items-center gap-2.5 sm:gap-3 shrink-0 lg:py-2.5 w-full lg:w-auto">
             <div className="relative flex-1 sm:w-64">
               <Search
                 size={15}
@@ -242,7 +242,7 @@ export default function Works() {
       </section>
 
       {/* Results */}
-      <section className="max-w-7xl mx-auto px-6 sm:px-12">
+      <section className="max-w-7xl mx-auto px-4 sm:px-8 lg:px-12">
         {isLoading ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-10">
             {[1, 2, 3, 4, 5, 6].map((n) => (
@@ -283,13 +283,13 @@ export default function Works() {
               <Link
                 key={item.id}
                 to={`/works/${item.id}`}
-                className="group grid grid-cols-12 gap-4 py-6 items-baseline hover:bg-surface/70 px-3 -mx-3 rounded-lg transition-colors"
+                className="group grid grid-cols-[44px_1fr_auto] sm:grid-cols-12 gap-3 sm:gap-4 py-5 sm:py-6 items-baseline hover:bg-surface/70 px-0 sm:px-3 sm:-mx-3 rounded-lg transition-colors"
               >
-                <span className="col-span-2 sm:col-span-1 font-mono text-xs text-ink-muted tabular-nums">
+                <span className="sm:col-span-1 font-mono text-xs text-ink-muted tabular-nums">
                   {item.year || '—'}
                 </span>
-                <div className="col-span-10 sm:col-span-6 pr-4">
-                  <h2 className="font-serif text-lg sm:text-xl text-ink group-hover:text-accent transition-colors leading-snug">
+                <div className="sm:col-span-6 min-w-0 pr-2 sm:pr-4">
+                  <h2 className="font-serif text-base sm:text-xl text-ink group-hover:text-accent transition-colors leading-snug">
                     {item.title}
                   </h2>
                   <p className="text-xs text-ink-muted mt-1 line-clamp-1 sm:hidden">
@@ -302,7 +302,7 @@ export default function Works() {
                 <span className="hidden md:block md:col-span-2 text-xs text-ink-muted truncate">
                   {item.role || 'Author'}
                 </span>
-                <span className="hidden sm:flex sm:col-span-1 justify-end text-ink-muted group-hover:text-ink">
+                <span className="flex sm:col-span-1 justify-end text-ink-muted group-hover:text-ink">
                   <ArrowUpRight
                     size={16}
                     className="group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform"

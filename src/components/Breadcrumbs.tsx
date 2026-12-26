@@ -23,7 +23,7 @@ export default function Breadcrumbs() {
       aria-label="Breadcrumb"
       className="w-full bg-canvas/85 backdrop-blur-md border-b border-border-subtle/80"
     >
-      <div className="max-w-7xl mx-auto px-6 sm:px-12 py-3 flex items-center gap-2 overflow-x-auto whitespace-nowrap hide-scrollbar">
+      <div className="max-w-7xl mx-auto px-4 sm:px-8 lg:px-12 py-2.5 sm:py-3 flex items-center gap-2 overflow-x-auto whitespace-nowrap hide-scrollbar">
         <Link
           to="/"
           className="text-[11px] uppercase tracking-widest font-medium text-ink-muted hover:text-ink transition-colors"

@@ -205,7 +205,7 @@ export default function WorkDetail() {
       />
 
       {/* Top Entry Bar */}
-      <div className="max-w-7xl mx-auto px-6 sm:px-12 pt-10 pb-6">
+      <div className="max-w-7xl mx-auto px-4 sm:px-8 lg:px-12 pt-8 sm:pt-10 pb-5 sm:pb-6">
         <div className="flex items-center justify-between gap-4">
           <Link
             to="/works"
@@ -235,7 +235,7 @@ export default function WorkDetail() {
       </div>
 
       {/* Museum Accession Header */}
-      <section className="max-w-7xl mx-auto px-6 sm:px-12 pt-4 pb-12">
+      <section className="max-w-7xl mx-auto px-4 sm:px-8 lg:px-12 pt-4 pb-10 sm:pb-12">
         <motion.div
           initial={{ opacity: 0, y: 18 }}
           animate={{ opacity: 1, y: 0 }}
@@ -257,7 +257,7 @@ export default function WorkDetail() {
               </>
             )}
           </div>
-          <h1 className="font-serif text-3xl sm:text-4xl md:text-5xl lg:text-6xl leading-[1.09] tracking-tight text-ink mb-6">
+          <h1 className="font-serif text-[1.9rem] sm:text-4xl md:text-5xl lg:text-6xl leading-[1.1] tracking-tight text-ink mb-5 sm:mb-6">
             {work.title}
           </h1>
           {extraData.venue && (
@@ -269,7 +269,7 @@ export default function WorkDetail() {
       </section>
 
       {/* Primary Media with Lightbox Zoom */}
-      <section className="max-w-7xl mx-auto px-6 sm:px-12 mb-16">
+      <section className="max-w-7xl mx-auto px-4 sm:px-8 lg:px-12 mb-12 sm:mb-16">
         <motion.div
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
@@ -322,24 +322,24 @@ export default function WorkDetail() {
               </button>
 
               {work.audioStreamUrl && (
-                <div className="absolute bottom-7 left-7 sm:bottom-10 sm:left-10 flex items-center gap-4">
+                <div className="absolute bottom-4 left-4 right-4 sm:bottom-10 sm:left-10 flex items-center gap-3 sm:gap-4">
                   <button
                     type="button"
                     onClick={handleAudioPreview}
-                    className="w-14 h-14 rounded-full bg-canvas text-ink flex items-center justify-center shadow-xl hover:scale-105 active:scale-95 transition-transform"
+                    className="w-11 h-11 sm:w-14 sm:h-14 shrink-0 rounded-full bg-canvas text-ink flex items-center justify-center shadow-xl hover:scale-105 active:scale-95 transition-transform"
                     aria-label={isCurrentAudioPlaying ? 'Pause Audio' : 'Play Audio'}
                   >
                     {isCurrentAudioPlaying ? (
-                      <Pause size={22} fill="currentColor" />
+                      <Pause size={18} className="sm:w-[22px] sm:h-[22px]" fill="currentColor" />
                     ) : (
-                      <Play size={22} fill="currentColor" className="ml-0.5" />
+                      <Play size={18} fill="currentColor" className="ml-0.5 sm:w-[22px] sm:h-[22px]" />
                     )}
                   </button>
-                  <div className="text-canvas">
+                  <div className="text-canvas min-w-0">
                     <p className="font-mono text-[10px] uppercase tracking-widest opacity-80">
                       {isCurrentAudioPlaying ? 'Now Playing' : 'Listen to Excerpt'}
                     </p>
-                    <p className="font-serif text-lg">{work.audioMetadata}</p>
+                    <p className="font-serif text-sm sm:text-lg truncate">{work.audioMetadata}</p>
                   </div>
                 </div>
               )}
@@ -359,8 +359,8 @@ export default function WorkDetail() {
       </section>
 
       {/* Details Grid */}
-      <section className="max-w-7xl mx-auto px-6 sm:px-12 mb-24">
-        <div className="grid lg:grid-cols-12 gap-14 lg:gap-20 items-start">
+      <section className="max-w-7xl mx-auto px-4 sm:px-8 lg:px-12 mb-16 sm:mb-24">
+        <div className="grid lg:grid-cols-12 gap-10 lg:gap-20 items-start">
           {/* Hairline Accession Metadata Rail */}
           <aside className="lg:col-span-4 order-2 lg:order-1">
             <div className="lg:sticky lg:top-28 border-t border-border-subtle">
@@ -471,7 +471,7 @@ export default function WorkDetail() {
             </div>
 
             {extraData.citation && (
-              <div className="my-12 p-6 sm:p-8 bg-surface border border-border-subtle rounded-2xl">
+              <div className="my-10 sm:my-12 p-5 sm:p-8 bg-surface border border-border-subtle rounded-2xl">
                 <div className="flex items-center justify-between gap-4 mb-4">
                   <span className="font-mono text-[10px] uppercase tracking-widest text-accent">
                     Suggested Citation
@@ -479,7 +479,7 @@ export default function WorkDetail() {
                   <button
                     type="button"
                     onClick={handleCopyCitation}
-                    className="inline-flex items-center gap-1.5 text-xs uppercase tracking-wider font-medium text-ink hover:text-accent transition-colors"
+                    className="inline-flex items-center gap-1.5 text-xs uppercase tracking-wider font-medium text-ink hover:text-accent transition-colors shrink-0"
                   >
                     {copiedCitation ? (
                       <>
@@ -492,7 +492,7 @@ export default function WorkDetail() {
                     )}
                   </button>
                 </div>
-                <p className="text-xs sm:text-sm text-ink font-mono leading-relaxed">
+                <p className="text-xs sm:text-sm text-ink font-mono leading-relaxed break-words">
                   {extraData.citation}
                 </p>
               </div>
@@ -550,7 +550,7 @@ export default function WorkDetail() {
 
       {/* Previous / Next Archive Navigation */}
       {prevWork && nextWork && (
-        <section className="max-w-7xl mx-auto px-6 sm:px-12 pt-10">
+        <section className="max-w-7xl mx-auto px-4 sm:px-8 lg:px-12 pt-8 sm:pt-10">
           <RuleDraw className="mb-10" />
           <div className="grid sm:grid-cols-2 gap-8 divide-y sm:divide-y-0 sm:divide-x divide-border-subtle">
             <Link

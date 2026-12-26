@@ -88,8 +88,8 @@ export default function Shop() {
       />
 
       {/* Editorial Storefront Hero */}
-      <section className="max-w-7xl mx-auto px-6 sm:px-12 pt-12 pb-14 md:pt-16 md:pb-20">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-stretch">
+      <section className="max-w-7xl mx-auto px-4 sm:px-8 lg:px-12 pt-8 pb-10 sm:pt-12 sm:pb-14 md:pt-16 md:pb-20">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14 items-stretch">
           <motion.div
             initial={{ opacity: 0, y: 18 }}
             animate={{ opacity: 1, y: 0 }}
@@ -97,10 +97,10 @@ export default function Shop() {
             className="lg:col-span-6 flex flex-col justify-between py-2"
           >
             <div>
-              <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-accent mb-5">
+              <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-accent mb-4 sm:mb-5">
                 Editions &amp; Resources
               </p>
-              <h1 className="font-serif text-4xl sm:text-5xl lg:text-6xl leading-[1.06] tracking-tight text-ink mb-6 [text-wrap:balance]">
+              <h1 className="font-serif text-[2.2rem] sm:text-5xl lg:text-6xl leading-[1.06] tracking-tight text-ink mb-5 sm:mb-6 [text-wrap:balance]">
                 Scores, monographs &amp; choral editions.
               </h1>
               <p className="text-base md:text-lg text-ink-muted font-light leading-relaxed max-w-xl">
@@ -148,12 +148,12 @@ export default function Shop() {
       </section>
 
       {/* Filter & Search Toolbar */}
-      <section className="max-w-7xl mx-auto px-6 sm:px-12 pb-12">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 border-b border-border-subtle pb-4">
+      <section className="max-w-7xl mx-auto px-4 sm:px-8 lg:px-12 pb-10 sm:pb-12">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 sm:gap-6 border-b border-border-subtle pb-3 md:pb-0">
           <div
             role="tablist"
             aria-label="Filter catalog by category"
-            className="flex items-center gap-6 overflow-x-auto pb-1 scrollbar-none"
+            className="flex items-center gap-5 sm:gap-6 overflow-x-auto scrollbar-none border-b border-border-subtle md:border-b-0 -mx-4 px-4 sm:mx-0 sm:px-0"
           >
             {categories.map((cat) => {
               const active = selectedCategory === cat;
@@ -164,7 +164,7 @@ export default function Shop() {
                   role="tab"
                   aria-selected={active}
                   onClick={() => setSelectedCategory(cat)}
-                  className={`relative py-2 text-xs uppercase tracking-widest transition-colors whitespace-nowrap shrink-0 ${
+                  className={`relative py-3 text-xs uppercase tracking-widest transition-colors whitespace-nowrap shrink-0 ${
                     active
                       ? 'text-ink font-semibold'
                       : 'text-ink-muted hover:text-ink font-medium'
@@ -174,7 +174,7 @@ export default function Shop() {
                   {active && (
                     <motion.div
                       layoutId="shop-tab-underline"
-                      className="absolute -bottom-[17px] left-0 right-0 h-[2px] bg-ink"
+                      className="absolute bottom-0 left-0 right-0 h-[2px] bg-ink"
                       transition={{ type: 'spring', stiffness: 420, damping: 34 }}
                     />
                   )}
@@ -183,7 +183,7 @@ export default function Shop() {
             })}
           </div>
 
-          <div className="relative w-full md:w-72 flex-shrink-0">
+          <div className="relative w-full md:w-72 flex-shrink-0 md:py-2.5">
             <Search
               size={16}
               className="absolute left-4 top-1/2 -translate-y-1/2 text-ink-muted pointer-events-none"
@@ -201,7 +201,7 @@ export default function Shop() {
       </section>
 
       {/* Product Grid */}
-      <section className="max-w-7xl mx-auto px-6 sm:px-12">
+      <section className="max-w-7xl mx-auto px-4 sm:px-8 lg:px-12">
         {isLoading ? (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
             {[1, 2, 3].map((n) => (
@@ -286,12 +286,12 @@ export default function Shop() {
                       {product.description}
                     </p>
 
-                    <div className="mt-auto pt-4 border-t border-border-subtle flex items-center justify-between gap-4">
+                    <div className="mt-auto pt-4 border-t border-border-subtle flex flex-wrap items-center justify-between gap-3">
                       <span className="text-base font-medium text-ink tabular-nums">
                         {formatPrice(product.price, product.currency)}
                       </span>
 
-                      <div className="flex items-center gap-3">
+                      <div className="flex items-center gap-3 ml-auto">
                         <Link
                           to={`/shop/${product.id}`}
                           className="text-xs font-medium text-ink-muted hover:text-ink transition-colors inline-flex items-center gap-1 whitespace-nowrap"

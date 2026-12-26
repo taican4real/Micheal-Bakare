@@ -25,15 +25,15 @@ export default function GlobalAudioPlayer() {
           animate={{ y: 0, opacity: 1, x: '-50%' }}
           exit={{ y: 100, opacity: 0, x: '-50%' }}
           transition={{ type: 'spring', damping: 25, stiffness: 300 }}
-          className="fixed bottom-8 left-1/2 z-[60] w-[calc(100%-3rem)] max-w-sm sm:max-w-md md:max-w-xl"
+          className="fixed bottom-4 sm:bottom-6 left-1/2 z-[60] w-[calc(100%-1.5rem)] sm:w-[calc(100%-3rem)] max-w-md md:max-w-xl"
         >
-          <div className="bg-canvas/85 backdrop-blur-2xl border border-border-subtle p-3 rounded-full shadow-2xl flex items-center gap-4 group">
+          <div className="bg-canvas/92 backdrop-blur-2xl border border-border-subtle p-2.5 sm:p-3 rounded-full shadow-2xl flex items-center gap-2.5 sm:gap-4 group">
             {/* Cover Art */}
-            <div className="w-12 h-12 flex-shrink-0 rounded-full bg-zinc-100 overflow-hidden border border-border-subtle flex items-center justify-center relative">
+            <div className="w-10 h-10 sm:w-12 sm:h-12 flex-shrink-0 rounded-full bg-zinc-100 overflow-hidden border border-border-subtle flex items-center justify-center relative">
               {currentTrack.coverUrl ? (
                 <img src={currentTrack.coverUrl} alt="Cover" className="w-full h-full object-cover" />
               ) : (
-                <Music size={18} className="text-ink-muted" />
+                <Music size={16} className="text-ink-muted" />
               )}
               {isPlaying && (
                 <div className="absolute inset-0 bg-black/20 flex items-center justify-center gap-0.5">
@@ -45,27 +45,28 @@ export default function GlobalAudioPlayer() {
             </div>
 
             {/* Info & Progress */}
-            <div className="flex-1 min-w-0 pr-2">
-              <div className="flex items-center justify-between mb-1.5">
-                <div className="truncate pr-4">
-                  <h4 className="text-[13px] font-semibold text-ink truncate tracking-wide">{currentTrack.title}</h4>
+            <div className="flex-1 min-w-0 pr-1 sm:pr-2">
+              <div className="flex items-center justify-between gap-2 mb-1.5">
+                <div className="truncate">
+                  <h4 className="text-xs sm:text-[13px] font-semibold text-ink truncate tracking-wide">{currentTrack.title}</h4>
                   <p className="text-[10px] text-ink-muted uppercase tracking-widest truncate mt-0.5">
-                    {currentTrack.artist || 'Michael Bakare'}
+                    {currentTrack.artist || 'Micheal Bakare'}
                   </p>
                 </div>
-                <div className="text-[10px] text-ink-muted font-mono hidden sm:block tracking-wider">
+                <div className="text-[10px] text-ink-muted font-mono hidden sm:block tracking-wider shrink-0">
                   {formatTime(progress)} / {formatTime(duration)}
                 </div>
               </div>
               
               {/* Scrubber */}
-              <div className="relative w-full h-1 bg-zinc-200 rounded-full overflow-hidden cursor-pointer">
+              <div className="relative w-full h-1.5 sm:h-1 bg-zinc-200 rounded-full overflow-hidden cursor-pointer">
                  <input 
                    type="range" 
                    min={0} 
                    max={duration || 100} 
                    value={progress} 
                    onChange={handleSeek}
+                   aria-label="Audio progress"
                    className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10"
                  />
                  <div 
@@ -76,17 +77,17 @@ export default function GlobalAudioPlayer() {
             </div>
 
             {/* Controls */}
-            <div className="flex items-center gap-2 flex-shrink-0 pr-2">
+            <div className="flex items-center gap-1 sm:gap-2 flex-shrink-0 pr-0.5 sm:pr-1">
               <button 
                 onClick={togglePlayPause}
-                className="w-11 h-11 flex items-center justify-center bg-ink text-canvas rounded-full hover:scale-105 active:scale-95 transition-transform"
+                className="w-9 h-9 sm:w-11 sm:h-11 flex items-center justify-center bg-ink text-canvas rounded-full hover:scale-105 active:scale-95 transition-transform"
                 aria-label={isPlaying ? "Pause" : "Play"}
               >
-                {isPlaying ? <Pause size={18} fill="currentColor" /> : <Play size={18} fill="currentColor" className="ml-1" />}
+                {isPlaying ? <Pause size={16} fill="currentColor" /> : <Play size={16} fill="currentColor" className="ml-0.5" />}
               </button>
               <button 
                 onClick={closePlayer}
-                className="w-8 h-8 flex items-center justify-center text-ink-muted hover:text-ink hover:bg-zinc-100 rounded-full transition-colors hidden sm:flex"
+                className="w-8 h-8 flex items-center justify-center text-ink-muted hover:text-ink hover:bg-zinc-100 rounded-full transition-colors"
                 aria-label="Close Player"
               >
                 <X size={16} />

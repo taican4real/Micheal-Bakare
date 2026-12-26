@@ -186,7 +186,7 @@ export default function Media() {
       />
 
       {/* Editorial Hero */}
-      <section className="max-w-7xl mx-auto px-6 sm:px-12 pt-14 pb-12 md:pt-20 md:pb-16">
+      <section className="max-w-7xl mx-auto px-4 sm:px-8 lg:px-12 pt-10 pb-10 sm:pt-14 sm:pb-12 md:pt-20 md:pb-16">
         <motion.div
           initial={{ opacity: 0, y: 18 }}
           animate={{ opacity: 1, y: 0 }}
@@ -196,7 +196,7 @@ export default function Media() {
           <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-accent mb-4">
             Journals, Profiles &amp; Speaker Kit
           </p>
-          <h1 className="font-serif text-4xl sm:text-5xl md:text-7xl leading-[1.06] tracking-tight text-ink mb-7">
+          <h1 className="font-serif text-[2.2rem] sm:text-5xl md:text-7xl leading-[1.06] tracking-tight text-ink mb-6 sm:mb-7">
             Scholarly appearances &amp; media.
           </h1>
           <p className="text-base sm:text-lg md:text-xl text-ink-muted max-w-2xl leading-relaxed font-light">
@@ -208,7 +208,7 @@ export default function Media() {
       </section>
 
       {/* Clean Unboxed Media Grid */}
-      <section className="max-w-7xl mx-auto px-6 sm:px-12 mb-28">
+      <section className="max-w-7xl mx-auto px-4 sm:px-8 lg:px-12 mb-16 sm:mb-28">
         {isLoading ? (
           <div className="py-24 text-center text-ink-muted font-light">
             Loading media archive...
@@ -293,8 +293,8 @@ export default function Media() {
       </section>
 
       {/* Curated Gallery Visual Archive with Lightbox */}
-      <section className="bg-surface py-24 border-y border-border-subtle mb-24">
-        <div className="max-w-7xl mx-auto px-6 sm:px-12">
+      <section className="bg-surface py-16 sm:py-24 border-y border-border-subtle mb-16 sm:mb-24">
+        <div className="max-w-7xl mx-auto px-4 sm:px-8 lg:px-12">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-14">
             <div>
               <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-accent mb-3">
@@ -327,7 +327,7 @@ export default function Media() {
                     alt={photo.caption}
                     className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-700"
                   />
-                  <span className="absolute bottom-3 right-3 w-9 h-9 rounded-full bg-black/45 backdrop-blur-sm text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                  <span className="absolute bottom-3 right-3 w-9 h-9 rounded-full bg-black/45 backdrop-blur-sm text-white flex items-center justify-center opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity">
                     <Maximize2 size={14} />
                   </span>
                 </button>
@@ -345,25 +345,25 @@ export default function Media() {
       </section>
 
       {/* Official Speaker & Press Kit */}
-      <section className="max-w-7xl mx-auto px-6 sm:px-12">
-        <div className="bg-ink text-canvas rounded-3xl p-8 sm:p-14 border border-zinc-800">
-          <div className="grid lg:grid-cols-12 gap-12 items-start">
+      <section className="max-w-7xl mx-auto px-4 sm:px-8 lg:px-12">
+        <div className="bg-ink text-canvas rounded-2xl sm:rounded-3xl p-6 sm:p-14 border border-zinc-800">
+          <div className="grid lg:grid-cols-12 gap-10 lg:gap-12 items-start">
             <div className="lg:col-span-7 space-y-6">
               <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-zinc-400">
                 Official Speaker &amp; Press Kit
               </p>
-              <h2 className="font-serif text-3xl sm:text-4xl md:text-5xl leading-tight text-canvas">
+              <h2 className="font-serif text-2xl sm:text-4xl md:text-5xl leading-tight text-canvas">
                 Verified Biographical Summary
               </h2>
-              <p className="text-zinc-300 font-light leading-[1.78] text-base max-w-xl">
+              <p className="text-zinc-300 font-light leading-[1.78] text-sm sm:text-base max-w-xl">
                 {SCHOLAR_PROFILE.shortBio}
               </p>
 
-              <div className="flex flex-wrap items-center gap-4 pt-2">
+              <div className="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-3 sm:gap-4 pt-2">
                 <button
                   type="button"
                   onClick={copyPressBio}
-                  className="inline-flex items-center gap-2 bg-canvas text-ink px-7 py-3.5 rounded-full font-medium text-xs uppercase tracking-widest hover:bg-zinc-200 transition-colors"
+                  className="inline-flex items-center justify-center gap-2 bg-canvas text-ink px-7 py-3.5 rounded-full font-medium text-xs uppercase tracking-widest hover:bg-zinc-200 transition-colors"
                 >
                   {copiedBio ? (
                     <Check size={15} className="text-emerald-700" />
@@ -375,7 +375,7 @@ export default function Media() {
 
                 <Link
                   to="/contact"
-                  className="inline-flex items-center gap-2 border border-zinc-700 text-canvas px-7 py-3.5 rounded-full font-medium text-xs uppercase tracking-widest hover:border-canvas transition-colors"
+                  className="inline-flex items-center justify-center gap-2 border border-zinc-700 text-canvas px-7 py-3.5 rounded-full font-medium text-xs uppercase tracking-widest hover:border-canvas transition-colors"
                 >
                   Speaking Inquiries
                 </Link>
@@ -387,7 +387,7 @@ export default function Media() {
                 Verified Identifiers
               </h3>
               <dl className="divide-y divide-zinc-800/80 text-sm">
-                <div className="py-4 flex items-center justify-between gap-4">
+                <div className="py-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
                   <dt className="text-zinc-400">Google Scholar</dt>
                   <dd>
                     <a
@@ -400,7 +400,7 @@ export default function Media() {
                     </a>
                   </dd>
                 </div>
-                <div className="py-4 flex items-center justify-between gap-4">
+                <div className="py-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
                   <dt className="text-zinc-400">ResearchGate</dt>
                   <dd>
                     <a
@@ -413,7 +413,7 @@ export default function Media() {
                     </a>
                   </dd>
                 </div>
-                <div className="py-4 flex items-center justify-between gap-4">
+                <div className="py-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
                   <dt className="text-zinc-400">ORCID iD</dt>
                   <dd>
                     <a
@@ -426,7 +426,7 @@ export default function Media() {
                     </a>
                   </dd>
                 </div>
-                <div className="py-4 flex items-center justify-between gap-4">
+                <div className="py-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
                   <dt className="text-zinc-400">Memberships</dt>
                   <dd className="font-mono text-xs text-zinc-200">ISME · ANIM · SOMEN · PASMAE</dd>
                 </div>

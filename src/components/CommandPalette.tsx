@@ -158,7 +158,7 @@ export default function CommandPalette({ isOpen, onClose }: CommandPaletteProps)
           exit={{ opacity: 0 }}
           transition={{ duration: 0.2 }}
           onClick={onClose}
-          className="fixed inset-0 z-[100] bg-ink/45 backdrop-blur-sm flex items-start justify-center pt-[12vh] px-4"
+          className="fixed inset-0 z-[100] bg-ink/45 backdrop-blur-sm flex items-start justify-center pt-[6vh] sm:pt-[12vh] px-3 sm:px-4"
         >
           <motion.div
             initial={{ opacity: 0, y: -12, scale: 0.98 }}
@@ -188,7 +188,7 @@ export default function CommandPalette({ isOpen, onClose }: CommandPaletteProps)
               </button>
             </div>
 
-            <div className="max-h-[58vh] overflow-y-auto custom-scrollbar divide-y divide-border-subtle/70">
+            <div className="max-h-[62dvh] sm:max-h-[58vh] overflow-y-auto custom-scrollbar divide-y divide-border-subtle/70">
               {filtered.length === 0 ? (
                 <div className="py-12 text-center text-sm text-ink-muted">
                   No matching entries for <span className="text-ink font-medium">“{query}”</span>
@@ -242,12 +242,13 @@ export default function CommandPalette({ isOpen, onClose }: CommandPaletteProps)
               )}
             </div>
 
-            <div className="px-5 py-3 border-t border-border-subtle bg-canvas/70 flex items-center justify-between text-[11px] text-ink-muted">
-              <div className="flex items-center gap-4">
+            <div className="px-4 sm:px-5 py-3 border-t border-border-subtle bg-canvas/70 flex items-center justify-between text-[11px] text-ink-muted">
+              <div className="hidden sm:flex items-center gap-4">
                 <span>↑↓ Navigate</span>
                 <span>↵ Open</span>
                 <span>Esc Close</span>
               </div>
+              <span className="sm:hidden">Tap any result to open</span>
               <span className="font-mono">Archive Index</span>
             </div>
           </motion.div>

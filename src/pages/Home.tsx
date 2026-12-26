@@ -198,8 +198,8 @@ export default function Home() {
 
       {/* Architectural Split Hero */}
       <section className="relative w-full overflow-hidden">
-        <div className="max-w-7xl mx-auto px-6 sm:px-12 pt-12 pb-16 md:pt-16 md:pb-24">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-stretch">
+        <div className="max-w-7xl mx-auto px-4 sm:px-8 lg:px-12 pt-8 pb-12 sm:pt-12 sm:pb-16 md:pt-16 md:pb-24">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-stretch">
             {/* Left: Editorial Masthead */}
             <div className="lg:col-span-7 flex flex-col justify-between py-2">
               <div>
@@ -207,10 +207,10 @@ export default function Home() {
                   initial={{ opacity: 0, y: 8 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.6, ease: EDITORIAL_EASE }}
-                  className="flex items-center gap-4 mb-8"
+                  className="flex items-center gap-3 sm:gap-4 mb-6 sm:mb-8"
                 >
-                  <span className="w-10 h-px bg-accent" />
-                  <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-ink-muted">
+                  <span className="w-8 sm:w-10 h-px bg-accent shrink-0" />
+                  <p className="font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.16em] sm:tracking-[0.2em] text-ink-muted">
                     {SCHOLAR_PROFILE.displayName}, {SCHOLAR_PROFILE.degree} · UNILAG
                   </p>
                 </motion.div>
@@ -221,7 +221,7 @@ export default function Home() {
                   variants={{
                     visible: { transition: { staggerChildren: 0.12, delayChildren: 0.08 } },
                   }}
-                  className="font-serif text-[3.1rem] sm:text-[4.25rem] lg:text-[5rem] leading-[1.03] tracking-[-0.02em] text-ink mb-9"
+                  className="font-serif text-[2.35rem] sm:text-[3.75rem] lg:text-[5rem] leading-[1.05] tracking-[-0.02em] text-ink mb-6 sm:mb-9"
                 >
                   {['Music Educator,', 'Musicologist &', 'Composer.'].map((line, idx) => (
                     <span key={idx} className="block overflow-hidden pb-2 -mb-2">
@@ -258,11 +258,11 @@ export default function Home() {
                 initial={{ opacity: 0, y: 14 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.75, delay: 0.65, ease: EDITORIAL_EASE }}
-                className="flex flex-wrap items-center gap-6 pt-6 border-t border-border-subtle"
+                className="flex flex-wrap items-center gap-x-6 gap-y-4 pt-6 border-t border-border-subtle"
               >
                 <Link
                   to="/works"
-                  className="inline-flex items-center justify-center bg-ink text-canvas px-8 py-4 rounded-full font-medium text-sm hover:bg-zinc-800 transition-colors group"
+                  className="w-full sm:w-auto inline-flex items-center justify-center bg-ink text-canvas px-8 py-4 rounded-full font-medium text-sm hover:bg-zinc-800 transition-colors group"
                 >
                   Explore Archive
                   <ArrowRight
@@ -293,7 +293,7 @@ export default function Home() {
               transition={{ duration: 1.0, delay: 0.2, ease: EDITORIAL_EASE }}
               className="lg:col-span-5 flex flex-col"
             >
-              <div className="relative flex-1 min-h-[380px] aspect-[4/5] lg:aspect-auto rounded-2xl overflow-hidden bg-zinc-200 border border-border-subtle shadow-sm group">
+              <div className="relative flex-1 min-h-[300px] sm:min-h-[380px] aspect-[4/5] lg:aspect-auto rounded-2xl overflow-hidden bg-zinc-200 border border-border-subtle shadow-sm group">
                 <ResponsiveImage
                   src={SCHOLAR_PROFILE.portraitUrl}
                   alt="Dr. Micheal Adeleke Bakare Headshot Portrait"
@@ -312,7 +312,7 @@ export default function Home() {
 
         {/* Full-width Architectural Key Facts Ribbon */}
         <div className="border-t border-border-subtle bg-surface/50">
-          <div className="max-w-7xl mx-auto px-6 sm:px-12 grid grid-cols-2 lg:grid-cols-4 divide-x divide-border-subtle">
+          <div className="max-w-7xl mx-auto px-4 sm:px-8 lg:px-12 grid grid-cols-2 lg:grid-cols-4 divide-x divide-border-subtle">
             {[
               { label: 'Published & Choral Works', value: `${REAL_WORKS_ARCHIVE.length}+` },
               { label: 'Scholarly Span', value: '2019–2026' },
@@ -321,20 +321,20 @@ export default function Home() {
             ].map((stat, idx) => (
               <div
                 key={idx}
-                className={`py-6 sm:py-8 ${idx % 2 === 0 ? 'pr-4 sm:pr-8' : 'pl-4 sm:pl-8'} ${
+                className={`py-5 sm:py-8 ${idx % 2 === 0 ? 'pr-3 sm:pr-6 lg:pr-8' : 'pl-3 sm:pl-6 lg:pl-8'} ${
                   idx > 0 ? 'lg:pl-8' : ''
                 } ${idx >= 2 ? 'border-t lg:border-t-0 border-border-subtle' : ''}`}
               >
                 <p
                   className={`${
                     stat.mono
-                      ? 'font-mono text-sm sm:text-base tracking-tight pt-1.5'
-                      : 'font-serif text-2xl sm:text-3xl tracking-tight'
+                      ? 'font-mono text-[11px] sm:text-sm md:text-base tracking-tight pt-1 sm:pt-1.5 break-all leading-snug'
+                      : 'font-serif text-xl sm:text-3xl tracking-tight'
                   } text-ink tabular-nums`}
                 >
                   {stat.value}
                 </p>
-                <p className="text-[11px] uppercase tracking-widest text-ink-muted mt-1">
+                <p className="text-[10px] sm:text-[11px] uppercase tracking-wider sm:tracking-widest text-ink-muted mt-1 leading-snug">
                   {stat.label}
                 </p>
               </div>
@@ -347,7 +347,7 @@ export default function Home() {
       <SectionMarquee items={MARQUEE_DISCIPLINES} />
 
       {/* Selected Publications & Works — Asymmetric Editorial Bento */}
-      <section className="max-w-7xl mx-auto px-6 sm:px-12 py-24 md:py-32">
+      <section className="max-w-7xl mx-auto px-4 sm:px-8 lg:px-12 py-16 sm:py-24 md:py-32">
         <div className="flex flex-col md:flex-row md:items-end justify-between mb-14 gap-6">
           <ScrollReveal>
             <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-accent mb-3">
@@ -403,8 +403,8 @@ export default function Home() {
                   </ParallaxFrame>
                   <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/35 to-transparent pointer-events-none" />
 
-                  <div className="absolute inset-0 p-7 sm:p-11 flex flex-col justify-between z-10">
-                    <div className="flex items-center justify-between text-xs font-mono text-white/85 uppercase tracking-widest">
+                  <div className="absolute inset-0 p-5 sm:p-11 flex flex-col justify-between z-10">
+                    <div className="flex items-center justify-between text-[11px] sm:text-xs font-mono text-white/85 uppercase tracking-widest">
                       <span>{featuredWorks[0].category}</span>
                       {featuredWorks[0].year && (
                         <span className="tabular-nums">{featuredWorks[0].year}</span>
@@ -412,10 +412,10 @@ export default function Home() {
                     </div>
 
                     <div>
-                      <p className="text-white/75 text-xs uppercase tracking-widest mb-3">
+                      <p className="text-white/75 text-[11px] sm:text-xs uppercase tracking-widest mb-2 sm:mb-3">
                         {featuredWorks[0].role || 'Author'}
                       </p>
-                      <h3 className="text-canvas font-serif text-2xl sm:text-4xl mb-5 leading-[1.15] max-w-xl group-hover:text-white transition-colors">
+                      <h3 className="text-canvas font-serif text-xl sm:text-4xl mb-4 sm:mb-5 leading-[1.15] max-w-xl group-hover:text-white transition-colors">
                         {featuredWorks[0].title}
                       </h3>
                       <span className="text-white text-xs uppercase tracking-widest font-medium inline-flex items-center gap-2 border-b border-white/40 group-hover:border-white pb-1 transition-colors">
@@ -481,8 +481,8 @@ export default function Home() {
       </section>
 
       {/* Architectural Interlude: Concert Hall Banner */}
-      <section className="max-w-7xl mx-auto px-6 sm:px-12 pb-24">
-        <div className="relative rounded-2xl overflow-hidden aspect-[16/7] min-h-[260px] bg-zinc-900 border border-border-subtle">
+      <section className="max-w-7xl mx-auto px-4 sm:px-8 lg:px-12 pb-16 sm:pb-24">
+        <div className="relative rounded-2xl overflow-hidden aspect-[4/3] sm:aspect-[16/7] min-h-[260px] bg-zinc-900 border border-border-subtle">
           <ParallaxFrame className="w-full h-full" offset={26}>
             <ResponsiveImage
               src={EDITORIAL_MEDIA.choralHall}
@@ -490,12 +490,12 @@ export default function Home() {
               className="w-full h-full object-cover"
             />
           </ParallaxFrame>
-          <div className="absolute inset-0 bg-gradient-to-r from-black/80 via-black/45 to-transparent pointer-events-none" />
-          <div className="absolute inset-0 p-8 sm:p-14 flex flex-col justify-center max-w-2xl z-10">
-            <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-zinc-300 mb-3">
+          <div className="absolute inset-0 bg-gradient-to-t sm:bg-gradient-to-r from-black/85 via-black/55 to-black/15 sm:to-transparent pointer-events-none" />
+          <div className="absolute inset-0 p-6 sm:p-14 flex flex-col justify-end sm:justify-center max-w-2xl z-10">
+            <p className="font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.2em] text-zinc-300 mb-2.5 sm:mb-3">
               Choral Direction &amp; Pedagogy
             </p>
-            <h2 className="font-serif text-2xl sm:text-4xl text-canvas leading-tight mb-5">
+            <h2 className="font-serif text-xl sm:text-4xl text-canvas leading-tight mb-4 sm:mb-5">
               Bridging classical choral architecture with living Nigerian musical traditions.
             </h2>
             <Link
@@ -509,7 +509,7 @@ export default function Home() {
       </section>
 
       {/* Verified Academic Profiles — Clean Hairline Ledger */}
-      <section className="max-w-7xl mx-auto px-6 sm:px-12 pb-28">
+      <section className="max-w-7xl mx-auto px-4 sm:px-8 lg:px-12 pb-16 sm:pb-28">
         <RuleDraw className="mb-12" />
         <div className="flex flex-col md:flex-row md:items-end justify-between mb-10 gap-4">
           <div>
@@ -559,8 +559,8 @@ export default function Home() {
       </section>
 
       {/* Dark Featured Areas: Consulting, Shop & Media */}
-      <section className="bg-ink text-canvas py-28 md:py-36">
-        <div className="max-w-7xl mx-auto px-6 sm:px-12">
+      <section className="bg-ink text-canvas py-16 sm:py-28 md:py-36">
+        <div className="max-w-7xl mx-auto px-4 sm:px-8 lg:px-12">
           <ScrollReveal className="mb-16 max-w-2xl">
             <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-zinc-400 mb-3">
               03 · Practice &amp; Editions
@@ -643,10 +643,10 @@ export default function Home() {
       </section>
 
       {/* Research Pillars / Live Collaborator Notes */}
-      <section className="bg-canvas py-28 md:py-36 overflow-hidden">
-        <div className="max-w-4xl mx-auto px-6 sm:px-12 text-center">
+      <section className="bg-canvas py-16 sm:py-28 md:py-36 overflow-hidden">
+        <div className="max-w-4xl mx-auto px-4 sm:px-8 lg:px-12 text-center">
           <ScrollReveal>
-            <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-accent mb-12">
+            <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-accent mb-8 sm:mb-12">
               {hasLiveTestimonials ? 'Words from Collaborators' : 'Core Research & Practice Pillars'}
             </p>
           </ScrollReveal>
@@ -666,10 +666,10 @@ export default function Home() {
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -16 }}
                 transition={{ duration: 0.45, ease: EDITORIAL_EASE }}
-                className="flex flex-col items-center py-6 cursor-grab active:cursor-grabbing select-none"
+                className="flex flex-col items-center py-4 sm:py-6 cursor-grab active:cursor-grabbing select-none"
               >
-                <BookOpen size={20} className="text-accent mb-8" />
-                <blockquote className="font-serif italic text-2xl sm:text-3xl md:text-4xl text-ink font-normal leading-[1.35] mb-10 max-w-3xl">
+                <BookOpen size={20} className="text-accent mb-6 sm:mb-8" />
+                <blockquote className="font-serif italic text-xl sm:text-3xl md:text-4xl text-ink font-normal leading-[1.38] sm:leading-[1.35] mb-8 sm:mb-10 max-w-3xl">
                   “{activeItem.quote}”
                 </blockquote>
                 <div className="space-y-1.5">

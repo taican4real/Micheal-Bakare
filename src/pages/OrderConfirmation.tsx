@@ -92,7 +92,7 @@ export default function OrderConfirmation() {
 
   if (isLoading) {
     return (
-      <div className="max-w-3xl mx-auto px-6 sm:px-12 py-32 text-center text-ink-muted">
+      <div className="max-w-3xl mx-auto px-4 sm:px-8 lg:px-12 py-20 sm:py-32 text-center text-ink-muted">
         Loading order receipt...
       </div>
     );
@@ -100,7 +100,7 @@ export default function OrderConfirmation() {
 
   if (!order) {
     return (
-      <div className="max-w-3xl mx-auto px-6 sm:px-12 py-32 text-center">
+      <div className="max-w-3xl mx-auto px-4 sm:px-8 lg:px-12 py-20 sm:py-32 text-center">
         <SEO title="Order Receipt | Shop" description="View your order confirmation." />
         <h1 className="font-serif text-4xl text-ink mb-4">Order not found</h1>
         <p className="text-ink-muted mb-8">
@@ -123,7 +123,7 @@ export default function OrderConfirmation() {
     Boolean(verifyResult?.verified);
 
   return (
-    <div className="max-w-3xl mx-auto px-6 sm:px-12 pt-10 pb-28">
+    <div className="max-w-3xl mx-auto px-4 sm:px-8 lg:px-12 pt-6 sm:pt-10 pb-20 sm:pb-28">
       <SEO
         title={`Order Receipt ${order.paymentReference || order.id} | Shop`}
         description="Order confirmation and payment receipt."
@@ -131,22 +131,22 @@ export default function OrderConfirmation() {
 
       <Link
         to="/shop"
-        className="inline-flex items-center gap-2 text-sm text-ink-muted hover:text-ink transition-colors mb-8"
+        className="inline-flex items-center gap-2 text-sm text-ink-muted hover:text-ink transition-colors mb-6 sm:mb-8"
       >
         <ArrowLeft size={16} /> Back to Shop
       </Link>
 
-      <div className="bg-surface border border-border-subtle rounded-2xl p-8 md:p-12 space-y-8">
+      <div className="bg-surface border border-border-subtle rounded-2xl p-5 sm:p-8 md:p-12 space-y-6 sm:space-y-8">
         <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 border-b border-border-subtle pb-6">
-          <div className="space-y-2">
+          <div className="space-y-2 min-w-0">
             <div className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-widest text-accent">
               {isPaid ? <CheckCircle2 size={16} /> : <Clock size={16} />}
               <span>{isPaid ? 'Payment Confirmed' : 'Pending Payment'}</span>
             </div>
-            <h1 className="font-serif text-3xl sm:text-4xl text-ink">
+            <h1 className="font-serif text-2xl sm:text-4xl text-ink break-words">
               Thank you, {order.customerName}.
             </h1>
-            <p className="text-xs text-ink-muted font-mono tabular-nums">
+            <p className="text-xs text-ink-muted font-mono tabular-nums break-all">
               Ref: {order.paymentReference || order.id}
             </p>
           </div>
@@ -205,7 +205,7 @@ export default function OrderConfirmation() {
               Customer
             </h3>
             <p className="text-ink font-medium">{order.customerName}</p>
-            <p className="text-ink-muted">{order.customerEmail}</p>
+            <p className="text-ink-muted break-all">{order.customerEmail}</p>
             {order.customerPhone && <p className="text-ink-muted">{order.customerPhone}</p>}
           </div>
 

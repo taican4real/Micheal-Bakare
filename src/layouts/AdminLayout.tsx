@@ -5,7 +5,7 @@ import { Outlet, Link, useLocation } from 'react-router-dom';
 import { 
   LayoutDashboard, FolderKanban, MessageSquare, ShoppingBag, ReceiptText,
   Settings, LogOut, Briefcase, FileText, Image, Users,
-  BarChart, Activity, Award, BookOpen, Share2, Tag, Box, Star
+  BarChart, Activity, Award, BookOpen, Share2, Tag, Box, Star, Menu, X
 } from 'lucide-react';
 import { auth, loginWithGoogle, logout } from '../lib/firebase';
 import { onAuthStateChanged, User } from 'firebase/auth';
@@ -16,9 +16,23 @@ export default function AdminLayout() {
   const location = useLocation();
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
+  const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
 
   const [isAuthorized, setIsAuthorized] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
+
+  useEffect(() => {
+    setIsMobileSidebarOpen(false);
+  }, [location.pathname]);
+
+  useEffect(() => {
+    if (!isMobileSidebarOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [isMobileSidebarOpen]);
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
@@ -129,14 +143,61 @@ export default function AdminLayout() {
   }
 
   return (
-    <div className="min-h-screen bg-canvas flex flex-col md:flex-row h-screen overflow-hidden">
-      {/* Sidebar */}
-      <aside className="w-full md:w-64 bg-surface border-r border-border-subtle flex-shrink-0 flex flex-col h-full">
-        <div className="p-6 border-b border-border-subtle flex-shrink-0">
+    <div className="min-h-screen bg-canvas flex flex-col md:flex-row md:h-screen md:overflow-hidden">
+      {/* Mobile Admin Header (< md) */}
+      <header className="md:hidden sticky top-0 z-30 h-16 px-4 bg-surface/95 backdrop-blur-md border-b border-border-subtle flex items-center justify-between flex-shrink-0">
+        <Link
+          to="/admin"
+          className="font-serif text-xl text-ink tracking-tight inline-flex items-baseline gap-0.5"
+        >
+          <span>MB Admin</span>
+          <span className="text-accent">.</span>
+        </Link>
+        <button
+          type="button"
+          onClick={() => setIsMobileSidebarOpen((prev) => !prev)}
+          aria-label={isMobileSidebarOpen ? 'Close admin menu' : 'Open admin menu'}
+          aria-expanded={isMobileSidebarOpen}
+          className="w-10 h-10 flex items-center justify-center rounded-full border border-border-subtle bg-canvas text-ink hover:border-ink transition-colors"
+        >
+          {isMobileSidebarOpen ? <X size={18} /> : <Menu size={18} />}
+        </button>
+      </header>
+
+      {/* Mobile Backdrop */}
+      <AnimatePresence>
+        {isMobileSidebarOpen && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2 }}
+            onClick={() => setIsMobileSidebarOpen(false)}
+            className="fixed inset-0 z-40 bg-ink/40 backdrop-blur-xs md:hidden"
+            aria-hidden="true"
+          />
+        )}
+      </AnimatePresence>
+
+      {/* Sidebar (Slide-over drawer on mobile, static rail on >= md) */}
+      <aside
+        className={`fixed inset-y-0 left-0 z-50 w-72 max-w-[85vw] bg-surface border-r border-border-subtle flex flex-col h-[100dvh] md:h-full md:w-64 md:static md:z-auto flex-shrink-0 transform transition-transform duration-300 ease-out shadow-2xl md:shadow-none ${
+          isMobileSidebarOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'
+        }`}
+      >
+        <div className="p-5 sm:p-6 border-b border-border-subtle flex-shrink-0 flex items-center justify-between">
           <h1 className="font-serif text-2xl text-ink tracking-tight inline-flex items-baseline gap-0.5">
             <span>MB Admin</span>
             <span className="text-accent">.</span>
           </h1>
+          <button
+            type="button"
+            onClick={() => setIsMobileSidebarOpen(false)}
+            aria-label="Close admin menu"
+            className="md:hidden w-9 h-9 flex items-center justify-center rounded-full text-ink-muted hover:text-ink hover:bg-zinc-100 transition-colors"
+          >
+            <X size={18} />
+          </button>
         </div>
         
         <nav className="flex-1 p-4 overflow-y-auto space-y-6 custom-scrollbar">
@@ -154,7 +215,8 @@ export default function AdminLayout() {
                     <Link
                       key={item.name}
                       to={item.path}
-                      className={`flex items-center gap-3 px-4 py-2 rounded-xl transition-colors font-medium text-sm ${
+                      onClick={() => setIsMobileSidebarOpen(false)}
+                      className={`flex items-center gap-3 px-4 py-2.5 md:py-2 rounded-xl transition-colors font-medium text-sm ${
                         isActive 
                           ? 'bg-ink text-canvas' 
                           : 'text-ink-muted hover:bg-zinc-100 hover:text-ink'
@@ -191,7 +253,7 @@ export default function AdminLayout() {
       </aside>
 
       {/* Main Content */}
-      <main className="flex-1 p-6 md:p-12 overflow-y-auto h-full">
+      <main className="flex-1 min-w-0 p-4 sm:p-6 md:p-10 lg:p-12 md:overflow-y-auto md:h-full">
         <div className="max-w-5xl mx-auto">
           <AnimatePresence mode="wait">
             <PageTransition>

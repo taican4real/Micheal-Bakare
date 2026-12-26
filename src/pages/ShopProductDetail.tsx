@@ -66,7 +66,7 @@ export default function ShopProductDetail() {
 
   if (isLoading) {
     return (
-      <div className="max-w-7xl mx-auto px-6 sm:px-12 py-24">
+      <div className="max-w-7xl mx-auto px-4 sm:px-8 lg:px-12 py-16 sm:py-24">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 animate-pulse">
           <div className="lg:col-span-6 aspect-[4/3] bg-zinc-200 rounded-3xl" />
           <div className="lg:col-span-6 space-y-5">
@@ -108,7 +108,7 @@ export default function ShopProductDetail() {
   };
 
   return (
-    <div className="max-w-7xl mx-auto px-6 sm:px-12 pt-8 pb-28">
+    <div className="max-w-7xl mx-auto px-4 sm:px-8 lg:px-12 pt-6 sm:pt-8 pb-20 sm:pb-28">
       <SEO
         title={`${product.title} | Shop`}
         description={product.description.slice(0, 155)}
@@ -117,7 +117,7 @@ export default function ShopProductDetail() {
 
       <Link
         to="/shop"
-        className="inline-flex items-center gap-2 text-sm text-ink-muted hover:text-ink transition-colors mb-10"
+        className="inline-flex items-center gap-2 text-sm text-ink-muted hover:text-ink transition-colors mb-7 sm:mb-10"
       >
         <ArrowLeft size={16} /> Back to Shop
       </Link>
@@ -164,7 +164,7 @@ export default function ShopProductDetail() {
               )}
             </div>
 
-            <h1 className="font-serif text-3xl sm:text-4xl lg:text-5xl text-ink leading-[1.08] mb-5 [text-wrap:balance]">
+            <h1 className="font-serif text-[1.95rem] sm:text-4xl lg:text-5xl text-ink leading-[1.08] mb-5 [text-wrap:balance]">
               {product.title}
             </h1>
 
@@ -195,7 +195,7 @@ export default function ShopProductDetail() {
                   type="button"
                   onClick={() => setQuantity((q) => Math.max(1, q - 1))}
                   aria-label="Decrease quantity"
-                  className="w-10 h-10 flex items-center justify-center text-ink-muted hover:text-ink transition-colors"
+                  className="w-11 h-11 flex items-center justify-center text-ink-muted hover:text-ink transition-colors"
                 >
                   <Minus size={15} />
                 </button>
@@ -206,7 +206,7 @@ export default function ShopProductDetail() {
                   type="button"
                   onClick={() => setQuantity((q) => Math.min(99, q + 1))}
                   aria-label="Increase quantity"
-                  className="w-10 h-10 flex items-center justify-center text-ink-muted hover:text-ink transition-colors"
+                  className="w-11 h-11 flex items-center justify-center text-ink-muted hover:text-ink transition-colors"
                 >
                   <Plus size={15} />
                 </button>

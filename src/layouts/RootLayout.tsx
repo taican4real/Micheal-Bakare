@@ -280,16 +280,16 @@ export default function RootLayout() {
         </main>
 
         {/* Architectural Footer */}
-        <footer className="bg-surface border-t border-border-subtle pt-24 pb-14 mt-auto">
-          <div className="max-w-7xl mx-auto px-6 sm:px-12 pb-20 border-b border-border-subtle grid grid-cols-1 lg:grid-cols-12 gap-12 items-end">
+        <footer className="bg-surface border-t border-border-subtle pt-16 sm:pt-24 pb-12 sm:pb-14 mt-auto">
+          <div className="max-w-7xl mx-auto px-4 sm:px-8 lg:px-12 pb-14 sm:pb-20 border-b border-border-subtle grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-end">
             <div className="lg:col-span-7">
               <p className="text-[11px] font-mono uppercase tracking-widest text-accent mb-4">
                 Archive Dispatch
               </p>
-              <h4 className="font-serif text-3xl md:text-5xl text-ink tracking-tight mb-4">
+              <h4 className="font-serif text-2xl sm:text-3xl md:text-5xl text-ink tracking-tight mb-4">
                 Join the Scholarly Archive
               </h4>
-              <p className="text-ink-muted font-light text-base md:text-lg max-w-xl leading-relaxed">
+              <p className="text-ink-muted font-light text-sm sm:text-base md:text-lg max-w-xl leading-relaxed">
                 Receive alerts on newly published journal articles, engraved choral editions, and
                 upcoming masterclasses.
               </p>
@@ -299,7 +299,7 @@ export default function RootLayout() {
             </div>
           </div>
 
-          <div className="max-w-7xl mx-auto px-6 sm:px-12 pt-16 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-12">
+          <div className="max-w-7xl mx-auto px-4 sm:px-8 lg:px-12 pt-12 sm:pt-16 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-10 sm:gap-12">
             <div className="lg:col-span-4 space-y-4">
               <Link to="/" className="font-serif text-2xl tracking-tight font-medium inline-flex items-baseline gap-0.5">
                 <span>Micheal Bakare</span>
@@ -383,7 +383,7 @@ export default function RootLayout() {
             </div>
           </div>
 
-          <div className="max-w-7xl mx-auto px-6 sm:px-12 mt-16 pt-8 border-t border-border-subtle flex flex-col sm:flex-row justify-between items-center gap-4">
+          <div className="max-w-7xl mx-auto px-4 sm:px-8 lg:px-12 mt-12 sm:mt-16 pt-8 border-t border-border-subtle flex flex-col sm:flex-row justify-between items-center gap-4 text-center sm:text-left">
             <p className="text-ink-muted text-xs font-light tabular-nums">
               © {new Date().getFullYear()} Dr. Micheal Adeleke Bakare. All rights reserved.
             </p>

@@ -77,7 +77,7 @@ export default function Checkout() {
 
   if (items.length === 0 && !pendingOrder) {
     return (
-      <div className="max-w-3xl mx-auto px-6 sm:px-12 py-32 text-center">
+      <div className="max-w-3xl mx-auto px-4 sm:px-8 lg:px-12 py-20 sm:py-32 text-center">
         <SEO title="Checkout | Dr. Micheal Adeleke Bakare" description="Complete your Paystack payment." url="/checkout" />
         <h1 className="font-serif text-4xl text-ink mb-4">Your bag is empty</h1>
         <p className="text-ink-muted mb-8">
@@ -256,21 +256,21 @@ export default function Checkout() {
   };
 
   return (
-    <div className="max-w-7xl mx-auto px-6 sm:px-12 pt-8 pb-28">
+    <div className="max-w-7xl mx-auto px-4 sm:px-8 lg:px-12 pt-6 sm:pt-8 pb-20 sm:pb-28">
       <SEO title="Checkout | Dr. Micheal Adeleke Bakare" description="Complete your order with Paystack." url="/checkout" />
 
       <Link
         to="/shop"
-        className="inline-flex items-center gap-2 text-sm text-ink-muted hover:text-ink transition-colors mb-8"
+        className="inline-flex items-center gap-2 text-sm text-ink-muted hover:text-ink transition-colors mb-6 sm:mb-8"
       >
         <ArrowLeft size={16} /> Return to Shop
       </Link>
 
-      <div className="mb-10 border-b border-border-subtle pb-6">
+      <div className="mb-8 sm:mb-10 border-b border-border-subtle pb-5 sm:pb-6">
         <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-accent mb-2">
           Paystack Gateway
         </p>
-        <h1 className="font-serif text-4xl sm:text-5xl text-ink mb-2">Checkout</h1>
+        <h1 className="font-serif text-3xl sm:text-5xl text-ink mb-2">Checkout</h1>
         <p className="text-ink-muted text-sm font-light">
           Enter your details below to complete payment securely through Paystack.
         </p>
@@ -288,14 +288,14 @@ export default function Checkout() {
       )}
 
       {pendingOrder?.needsSetup ? (
-        <div className="max-w-2xl bg-surface border border-border-subtle rounded-3xl p-8 md:p-10 space-y-6">
+        <div className="max-w-2xl bg-surface border border-border-subtle rounded-2xl sm:rounded-3xl p-5 sm:p-8 md:p-10 space-y-6">
           <div className="flex items-center gap-3 text-ink">
-            <CheckCircle2 size={24} />
-            <h2 className="font-serif text-2xl">Order saved — awaiting Paystack setup</h2>
+            <CheckCircle2 size={24} className="shrink-0" />
+            <h2 className="font-serif text-xl sm:text-2xl">Order saved — awaiting Paystack setup</h2>
           </div>
           <p className="text-sm text-ink-muted leading-relaxed">
             Your order has been securely recorded as <span className="font-medium text-ink">Pending Payment</span>{' '}
-            with reference <span className="font-mono text-ink tabular-nums">{pendingOrder.reference}</span>.
+            with reference <span className="font-mono text-ink tabular-nums break-all">{pendingOrder.reference}</span>.
             To collect instant card, bank transfer, or USSD payments, add your{' '}
             <code className="font-mono text-xs text-ink">PAYSTACK_SECRET_KEY</code> in AI Studio{' '}
             <span className="font-medium text-ink">Settings → Secrets</span> and restart the server.
@@ -319,7 +319,7 @@ export default function Checkout() {
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
           {/* Customer & Shipping Form */}
-          <form onSubmit={handleSubmit} className="lg:col-span-7 bg-surface border border-border-subtle rounded-3xl p-8 md:p-10 space-y-6">
+          <form onSubmit={handleSubmit} className="lg:col-span-7 bg-surface border border-border-subtle rounded-2xl sm:rounded-3xl p-5 sm:p-8 md:p-10 space-y-6">
             <h2 className="font-serif text-2xl text-ink border-b border-border-subtle pb-4">
               Buyer Details
             </h2>
@@ -402,7 +402,7 @@ export default function Checkout() {
             </div>
 
             <div className="border-t border-border-subtle pt-6 space-y-4">
-              <div className="flex items-center justify-between text-sm">
+              <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
                 <span className="font-medium text-ink flex items-center gap-2">
                   <Lock size={15} /> Payment Method
                 </span>
@@ -441,7 +441,7 @@ export default function Checkout() {
           </form>
 
           {/* Order Summary */}
-          <aside className="lg:col-span-5 bg-surface border border-border-subtle rounded-3xl p-8 space-y-6 lg:sticky lg:top-28">
+          <aside className="lg:col-span-5 bg-surface border border-border-subtle rounded-2xl sm:rounded-3xl p-5 sm:p-8 space-y-6 lg:sticky lg:top-28">
             <h2 className="font-serif text-2xl text-ink border-b border-border-subtle pb-4">
               Order Summary
             </h2>

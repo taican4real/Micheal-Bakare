@@ -238,7 +238,7 @@ export default function About() {
       />
 
       {/* Editorial Monograph Header */}
-      <section className="max-w-7xl mx-auto px-6 sm:px-12 pt-14 pb-12 md:pt-20 md:pb-16">
+      <section className="max-w-7xl mx-auto px-4 sm:px-8 lg:px-12 pt-10 pb-10 sm:pt-14 sm:pb-12 md:pt-20 md:pb-16">
         <motion.div
           initial={{ opacity: 0, y: 18 }}
           animate={{ opacity: 1, y: 0 }}
@@ -248,7 +248,7 @@ export default function About() {
           <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-accent mb-4">
             Biography &amp; Academic Profile
           </p>
-          <h1 className="font-serif text-4xl sm:text-5xl md:text-7xl leading-[1.06] tracking-tight text-ink mb-7">
+          <h1 className="font-serif text-[2.2rem] sm:text-5xl md:text-7xl leading-[1.06] tracking-tight text-ink mb-6 sm:mb-7">
             {SCHOLAR_PROFILE.displayName},{' '}
             <span className="italic font-normal">{SCHOLAR_PROFILE.degree}</span>
           </h1>
@@ -289,8 +289,8 @@ export default function About() {
       </section>
 
       {/* Sticky Portrait & Drop-Cap Biography */}
-      <section className="max-w-7xl mx-auto px-6 sm:px-12 pb-28">
-        <div className="grid md:grid-cols-12 gap-12 lg:gap-20 items-start">
+      <section className="max-w-7xl mx-auto px-4 sm:px-8 lg:px-12 pb-16 sm:pb-28">
+        <div className="grid md:grid-cols-12 gap-10 md:gap-12 lg:gap-20 items-start">
           <ScrollReveal className="md:col-span-5">
             <figure className="md:sticky md:top-28">
               <div className="aspect-[3/4] bg-zinc-200 rounded-2xl overflow-hidden border border-border-subtle shadow-sm">
@@ -403,17 +403,17 @@ export default function About() {
               )}
             </div>
 
-            <div className="mt-12 flex flex-wrap gap-4 pt-8 border-t border-border-subtle">
+            <div className="mt-10 sm:mt-12 flex flex-col sm:flex-row flex-wrap gap-3 sm:gap-4 pt-8 border-t border-border-subtle">
               <Link
                 to="/contact"
-                className="inline-flex items-center gap-2 bg-ink text-canvas px-8 py-4 rounded-full text-sm font-medium hover:bg-zinc-800 transition-colors group"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-ink text-canvas px-8 py-4 rounded-full text-sm font-medium hover:bg-zinc-800 transition-colors group"
               >
                 Inquire for Collaboration
                 <ArrowRight size={15} className="group-hover:translate-x-1 transition-transform" />
               </Link>
               <Link
                 to="/works"
-                className="inline-flex items-center gap-2 text-ink border border-border-subtle hover:border-ink px-8 py-4 rounded-full text-sm font-medium transition-colors"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 text-ink border border-border-subtle hover:border-ink px-8 py-4 rounded-full text-sm font-medium transition-colors"
               >
                 Explore Works Archive
               </Link>
@@ -423,8 +423,8 @@ export default function About() {
       </section>
 
       {/* Areas of Practice — Clean Hairline Ledger */}
-      <section className="bg-surface py-24 border-y border-border-subtle">
-        <div className="max-w-7xl mx-auto px-6 sm:px-12">
+      <section className="bg-surface py-16 sm:py-24 border-y border-border-subtle">
+        <div className="max-w-7xl mx-auto px-4 sm:px-8 lg:px-12">
           <div className="max-w-3xl mb-14">
             <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-accent mb-3">
               Areas of Practice
@@ -458,9 +458,9 @@ export default function About() {
       </section>
 
       {/* Verified Chronology Timeline (2019–2026) */}
-      <section className="bg-ink text-canvas py-28 md:py-36">
-        <div className="max-w-7xl mx-auto px-6 sm:px-12">
-          <div className="max-w-3xl mb-16">
+      <section className="bg-ink text-canvas py-16 sm:py-28 md:py-36">
+        <div className="max-w-7xl mx-auto px-4 sm:px-8 lg:px-12">
+          <div className="max-w-3xl mb-12 sm:mb-16">
             <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-zinc-400 mb-3">
               Selected Chronology · 2019–2026
             </p>
@@ -473,7 +473,7 @@ export default function About() {
             {timelineItems.map((item) => (
               <StaggerItem
                 key={item.id}
-                className="grid md:grid-cols-12 gap-4 md:gap-8 py-9 border-b border-zinc-800/90 group hover:bg-white/[0.02] transition-colors px-2 -mx-2 rounded-lg"
+                className="grid md:grid-cols-12 gap-3 sm:gap-4 md:gap-8 py-7 sm:py-9 border-b border-zinc-800/90 group hover:bg-white/[0.02] transition-colors px-0 sm:px-2 sm:-mx-2 rounded-lg"
               >
                 <div className="md:col-span-3">
                   <p className="font-serif text-3xl text-canvas tabular-nums">{item.year}</p>

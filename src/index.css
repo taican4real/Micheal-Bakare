@@ -38,12 +38,19 @@
 .editorial-dropcap::first-letter {
   font-family: var(--font-serif);
   float: left;
-  font-size: 3.85rem;
+  font-size: 3.1rem;
   line-height: 0.85;
-  padding-right: 0.65rem;
-  padding-top: 0.25rem;
+  padding-right: 0.55rem;
+  padding-top: 0.2rem;
   color: var(--color-ink);
   font-weight: 500;
+}
+@media (min-width: 640px) {
+  .editorial-dropcap::first-letter {
+    font-size: 3.85rem;
+    padding-right: 0.65rem;
+    padding-top: 0.25rem;
+  }
 }
 
 /* Hide scrollbars cleanly where desired */

@@ -164,10 +164,10 @@ export default function Contact() {
         url="/contact"
       />
 
-      <section className="max-w-7xl mx-auto px-6 sm:px-12 pt-14 pb-16 md:pt-20">
-        <div className="grid lg:grid-cols-12 gap-14 lg:gap-20 items-start">
+      <section className="max-w-7xl mx-auto px-4 sm:px-8 lg:px-12 pt-10 pb-12 sm:pt-14 sm:pb-16 md:pt-20">
+        <div className="grid lg:grid-cols-12 gap-10 lg:gap-20 items-start">
           {/* Left Sticky Directory */}
-          <div className="lg:col-span-5 lg:sticky lg:top-28 space-y-10">
+          <div className="lg:col-span-5 lg:sticky lg:top-28 space-y-8 sm:space-y-10">
             <motion.div
               initial={{ opacity: 0, y: 18 }}
               animate={{ opacity: 1, y: 0 }}
@@ -176,7 +176,7 @@ export default function Contact() {
               <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-accent mb-4">
                 Academic &amp; Musical Inquiries
               </p>
-              <h1 className="font-serif text-4xl sm:text-5xl lg:text-6xl leading-[1.06] tracking-tight text-ink mb-6">
+              <h1 className="font-serif text-[2.2rem] sm:text-5xl lg:text-6xl leading-[1.06] tracking-tight text-ink mb-5 sm:mb-6">
                 Request a Proposal or Invitation.
               </h1>
               <p className="text-base sm:text-lg text-ink-muted font-light leading-relaxed">
@@ -247,7 +247,7 @@ export default function Contact() {
                   initial={{ opacity: 0, scale: 0.97 }}
                   animate={{ opacity: 1, scale: 1 }}
                   transition={{ duration: 0.4, ease: EDITORIAL_EASE }}
-                  className="bg-surface p-10 sm:p-14 rounded-3xl border border-border-subtle text-center"
+                  className="bg-surface p-6 sm:p-14 rounded-2xl sm:rounded-3xl border border-border-subtle text-center"
                 >
                   <div className="w-16 h-16 bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-full flex items-center justify-center mx-auto mb-6">
                     <CheckCircle size={30} />
@@ -287,7 +287,7 @@ export default function Contact() {
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.75, delay: 0.1, ease: EDITORIAL_EASE }}
                   onSubmit={handleSubmit}
-                  className="bg-surface border border-border-subtle p-7 sm:p-11 rounded-3xl space-y-8"
+                  className="bg-surface border border-border-subtle p-5 sm:p-11 rounded-2xl sm:rounded-3xl space-y-6 sm:space-y-8"
                 >
                   {submitError && (
                     <div className="p-4 bg-red-50 text-red-700 rounded-xl flex gap-3 text-sm border border-red-200">
@@ -518,7 +518,7 @@ export default function Contact() {
         </div>
 
         {/* Interactive FAQ Accordion */}
-        <div className="mt-28 pt-12 max-w-4xl">
+        <div className="mt-16 sm:mt-28 pt-8 sm:pt-12 max-w-4xl">
           <RuleDraw className="mb-12" />
           <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-accent mb-3">
             Commissioning Guidelines

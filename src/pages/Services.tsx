@@ -67,7 +67,7 @@ export default function Services() {
       />
 
       {/* Editorial Hero */}
-      <section className="max-w-7xl mx-auto px-6 sm:px-12 pt-14 pb-12 md:pt-20 md:pb-16">
+      <section className="max-w-7xl mx-auto px-4 sm:px-8 lg:px-12 pt-10 pb-10 sm:pt-14 sm:pb-12 md:pt-20 md:pb-16">
         <motion.div
           initial={{ opacity: 0, y: 18 }}
           animate={{ opacity: 1, y: 0 }}
@@ -77,7 +77,7 @@ export default function Services() {
           <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-accent mb-4">
             Academic &amp; Musical Services
           </p>
-          <h1 className="font-serif text-4xl sm:text-5xl md:text-7xl leading-[1.06] tracking-tight text-ink mb-7">
+          <h1 className="font-serif text-[2.2rem] sm:text-5xl md:text-7xl leading-[1.06] tracking-tight text-ink mb-6 sm:mb-7">
             Music education, choral direction &amp; scholarship.
           </h1>
           <p className="text-base sm:text-lg md:text-xl text-ink-muted max-w-2xl leading-relaxed font-light">
@@ -90,7 +90,7 @@ export default function Services() {
       </section>
 
       {/* Architectural Numbered Services Rows */}
-      <section className="max-w-7xl mx-auto px-6 sm:px-12 mb-28">
+      <section className="max-w-7xl mx-auto px-4 sm:px-8 lg:px-12 mb-16 sm:mb-28">
         <div className="divide-y divide-border-subtle">
           {isLoading ? (
             <div className="py-24 text-center text-ink-muted font-light">
@@ -104,7 +104,7 @@ export default function Services() {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, margin: '-80px' }}
                 transition={{ duration: 0.75, ease: EDITORIAL_EASE }}
-                className="grid md:grid-cols-12 gap-10 lg:gap-16 py-16 md:py-24 items-start"
+                className="grid md:grid-cols-12 gap-8 sm:gap-10 lg:gap-16 py-12 sm:py-16 md:py-24 items-start"
               >
                 {/* Sticky Left Column */}
                 <div className="md:col-span-5 md:sticky md:top-28">
@@ -227,7 +227,7 @@ export default function Services() {
                       onClick={() =>
                         navigate('/contact', { state: { selectedService: service.title } })
                       }
-                      className="inline-flex items-center gap-2 text-sm font-medium bg-ink text-canvas px-7 py-3.5 rounded-full hover:bg-zinc-800 transition-colors group"
+                      className="w-full sm:w-auto inline-flex items-center justify-center gap-2 text-sm font-medium bg-ink text-canvas px-7 py-3.5 rounded-full hover:bg-zinc-800 transition-colors group"
                     >
                       Request a Proposal
                       <ArrowRight
@@ -250,8 +250,8 @@ export default function Services() {
       </section>
 
       {/* Engagement Methodology Band */}
-      <section className="bg-ink text-canvas py-28 md:py-36">
-        <div className="max-w-7xl mx-auto px-6 sm:px-12">
+      <section className="bg-ink text-canvas py-16 sm:py-28 md:py-36">
+        <div className="max-w-7xl mx-auto px-4 sm:px-8 lg:px-12">
           <div className="max-w-3xl mb-20">
             <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-zinc-400 mb-3">
               Methodology &amp; Workflow
