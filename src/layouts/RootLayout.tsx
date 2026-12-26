@@ -42,6 +42,20 @@ export default function RootLayout() {
 
   const closeMenu = () => setIsMobileMenuOpen(false);
 
+  // Close mobile menu on route change and lock background scroll while open
+  useEffect(() => {
+    setIsMobileMenuOpen(false);
+  }, [location.pathname]);
+
+  useEffect(() => {
+    if (!isMobileMenuOpen) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = prev;
+    };
+  }, [isMobileMenuOpen]);
+
   // Global Keyboard Shortcuts (⌘K / Ctrl+K quick jump + Alt shortcuts)
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -85,18 +99,18 @@ export default function RootLayout() {
               : 'bg-canvas/60 backdrop-blur-sm border-b border-transparent'
           }`}
         >
-          <div className="max-w-7xl mx-auto px-6 sm:px-12 h-20 flex items-center justify-between gap-4">
+          <div className="max-w-7xl mx-auto px-4 sm:px-8 lg:px-12 h-20 flex items-center justify-between gap-2 sm:gap-4">
             {/* Zone 1: Brand Wordmark */}
             <Link
               to="/"
-              className="font-serif text-xl sm:text-[22px] tracking-tight font-medium text-ink whitespace-nowrap shrink-0 flex items-baseline gap-0.5"
+              className="font-serif text-lg sm:text-[22px] tracking-tight font-medium text-ink whitespace-nowrap shrink-0 flex items-baseline gap-0.5"
               onClick={closeMenu}
             >
               <span>Micheal Bakare</span>
               <span className="text-accent">.</span>
             </Link>
 
-            {/* Zone 2: Primary Nav */}
+            {/* Zone 2: Primary Nav (Desktop >= lg) */}
             <nav className="hidden lg:flex items-center gap-8" aria-label="Primary navigation">
               {navigation.map((item) => {
                 const isActive = location.pathname.startsWith(item.href);
@@ -127,8 +141,8 @@ export default function RootLayout() {
               })}
             </nav>
 
-            {/* Zone 3: Actions */}
-            <div className="hidden md:flex items-center gap-2.5 shrink-0">
+            {/* Zone 3: Actions (Desktop >= lg) */}
+            <div className="hidden lg:flex items-center gap-2.5 shrink-0">
               <button
                 type="button"
                 onClick={() => setIsPaletteOpen(true)}
@@ -160,33 +174,34 @@ export default function RootLayout() {
               </Link>
             </div>
 
-            {/* Mobile Controls */}
-            <div className="md:hidden flex items-center gap-1.5 shrink-0">
+            {/* Mobile & Tablet Controls (< lg) */}
+            <div className="flex lg:hidden items-center gap-1 sm:gap-2 shrink-0">
               <button
                 type="button"
                 onClick={() => setIsPaletteOpen(true)}
                 aria-label="Open quick search"
-                className="p-2 text-ink"
+                className="w-9 h-9 flex items-center justify-center text-ink hover:bg-surface rounded-full transition-colors"
               >
-                <Search size={19} />
+                <Search size={18} />
               </button>
               <button
                 type="button"
                 onClick={openDrawer}
                 aria-label={`Open shopping bag (${itemCount} items)`}
-                className="p-2 text-ink inline-flex items-center gap-1"
+                className="h-9 px-2 text-ink inline-flex items-center gap-1 hover:bg-surface rounded-full transition-colors"
               >
-                <ShoppingBag size={19} />
+                <ShoppingBag size={18} />
                 <span className="text-xs font-medium tabular-nums">{itemCount}</span>
               </button>
               <button
                 type="button"
-                className="p-2 text-ink"
-                onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-                aria-label="Toggle menu"
+                className="w-10 h-10 flex items-center justify-center rounded-full border border-border-subtle bg-surface/90 text-ink hover:border-ink transition-colors"
+                onClick={() => setIsMobileMenuOpen((prev) => !prev)}
+                aria-label={isMobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
                 aria-expanded={isMobileMenuOpen}
+                aria-controls="mobile-navigation-drawer"
               >
-                {isMobileMenuOpen ? <X size={22} /> : <Menu size={22} />}
+                {isMobileMenuOpen ? <X size={20} /> : <Menu size={20} />}
               </button>
             </div>
           </div>
@@ -195,48 +210,54 @@ export default function RootLayout() {
           <ReadingProgressBar className="w-full" />
         </header>
 
-        {/* Fullscreen Mobile Navigation */}
+        {/* Fullscreen Mobile & Tablet Navigation (< lg) */}
         <AnimatePresence>
           {isMobileMenuOpen && (
             <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.25 }}
-              className="fixed inset-0 z-40 bg-canvas/98 backdrop-blur-xl pt-24 px-8 md:hidden flex flex-col justify-between pb-12"
+              id="mobile-navigation-drawer"
+              initial={{ opacity: 0, y: -12 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -12 }}
+              transition={{ duration: 0.25, ease: EDITORIAL_EASE }}
+              className="fixed inset-0 z-40 bg-canvas/98 backdrop-blur-xl pt-24 px-6 sm:px-10 lg:hidden flex flex-col justify-between pb-10 overflow-y-auto"
             >
-              <nav className="flex flex-col divide-y divide-border-subtle mt-8" aria-label="Mobile navigation">
-                {navigation.map((item, i) => (
-                  <motion.div
-                    key={item.name}
-                    initial={{ opacity: 0, y: 16 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: 8 }}
-                    transition={{ delay: i * 0.045, duration: 0.35, ease: EDITORIAL_EASE }}
-                  >
-                    <Link
-                      to={item.href}
-                      onClick={closeMenu}
-                      className="flex items-center justify-between py-5 text-3xl font-serif text-ink tracking-tight"
+              <nav className="flex flex-col divide-y divide-border-subtle mt-6" aria-label="Mobile navigation">
+                {navigation.map((item, i) => {
+                  const isActive = location.pathname.startsWith(item.href);
+                  return (
+                    <motion.div
+                      key={item.name}
+                      initial={{ opacity: 0, y: 14 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: 8 }}
+                      transition={{ delay: i * 0.045, duration: 0.3, ease: EDITORIAL_EASE }}
                     >
-                      <span>{item.name}</span>
-                      <span className="font-mono text-xs text-ink-muted">0{i + 1}</span>
-                    </Link>
-                  </motion.div>
-                ))}
+                      <Link
+                        to={item.href}
+                        onClick={closeMenu}
+                        className={`flex items-center justify-between py-5 text-3xl font-serif tracking-tight transition-colors ${
+                          isActive ? 'text-accent' : 'text-ink hover:text-accent'
+                        }`}
+                      >
+                        <span>{item.name}</span>
+                        <span className="font-mono text-xs text-ink-muted">0{i + 1}</span>
+                      </Link>
+                    </motion.div>
+                  );
+                })}
               </nav>
 
               <motion.div
-                initial={{ opacity: 0, y: 16 }}
+                initial={{ opacity: 0, y: 14 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0 }}
-                transition={{ delay: 0.25, duration: 0.35 }}
-                className="space-y-4"
+                transition={{ delay: 0.22, duration: 0.3 }}
+                className="space-y-4 pt-8"
               >
                 <Link
                   to="/contact"
                   onClick={closeMenu}
-                  className="block text-center text-sm font-medium bg-ink text-canvas px-8 py-4 rounded-full"
+                  className="block text-center text-sm font-medium bg-ink text-canvas px-8 py-4 rounded-full hover:bg-zinc-800 transition-colors"
                 >
                   Request Quote
                 </Link>
