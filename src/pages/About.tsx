@@ -254,8 +254,7 @@ export default function About() {
           </h1>
           <p className="text-lg md:text-xl text-ink-muted max-w-2xl leading-relaxed font-light mb-9">
             Nigerian music educator, musicologist, composer, Afro-classic pianist, producer, and
-            choral director affiliated with the University of Lagos (UNILAG) and Meadow Hall College
-            of Education in Lagos State.
+            choral director affiliated with the University of Lagos (UNILAG).
           </p>
 
           <div className="flex flex-wrap items-center gap-x-8 gap-y-3 text-xs uppercase tracking-widest font-medium text-ink">
@@ -323,16 +322,18 @@ export default function About() {
                       </h2>
                     )}
                     {item.content
-                      ? item.content.split('\n').map((para, pIdx) =>
-                          para.trim() ? (
+                      ? item.content
+                          .split('\n')
+                          .map((line) => line.trim())
+                          .filter(Boolean)
+                          .map((para, pIdx) => (
                             <p
                               key={pIdx}
                               className={`mb-5 ${idx === 0 && pIdx === 0 ? 'editorial-dropcap' : ''}`}
                             >
-                              {para}
+                              {idx === 0 && pIdx === 0 ? SCHOLAR_PROFILE.shortBio : para}
                             </p>
-                          ) : null
-                        )
+                          ))
                       : null}
                   </div>
                 ))
@@ -343,13 +344,7 @@ export default function About() {
                       Academic Appointments &amp; Research Scope
                     </h2>
                     <p className="mb-5 editorial-dropcap">
-                      Dr. Micheal Adeleke Bakare (also published as Micheal A. Bakare / Michael A.
-                      Bakare; ORCID{' '}
-                      <span className="font-mono text-sm text-ink">{SCHOLAR_PROFILE.orcidId}</span>)
-                      serves as a music educator, musicologist, and researcher in the Department of
-                      Music and Sound Production (formerly Music Unit) at the University of Lagos
-                      (UNILAG), Nigeria, and has lectured at Meadow Hall College of Education in
-                      Lagos State.
+                      {SCHOLAR_PROFILE.shortBio}
                     </p>
                     <p>
                       His primary fields of study on Google Scholar encompass Music Education,

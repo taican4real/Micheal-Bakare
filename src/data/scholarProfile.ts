@@ -48,7 +48,7 @@ export const SCHOLAR_PROFILE = {
     },
   ],
   shortBio:
-    'Dr. Micheal Adeleke Bakare (Ph.D., ORCID 0009-0002-5686-4353) is a Nigerian music educator, musicologist, composer, Afro-classic pianist, producer, and choral director affiliated with the Department of Music and Sound Production, University of Lagos (UNILAG), and Meadow Hall College of Education in Lagos State. His scholarship spans music education, musicology, composition, gender studies, and popular music. He is the founder of RAMBMUSCAFRICA and artistic/choral director of the Lagos-based Havilland Chorale, and a member of ISME, ANIM, SOMEN, and PASMAE. Profiles: Google Scholar & ResearchGate.',
+    'Dr. Micheal Adeleke Bakare (Ph.D., ORCID 0009-0002-5686-4353) is a Nigerian music educator, musicologist, composer, Afro-classic pianist, producer, and choral director affiliated with the Department of Music and Sound Production, University of Lagos (UNILAG). His scholarship spans music education, musicology, composition, gender studies, and popular music. He is the founder of RAMBMUSCAFRICA and artistic/choral director of the Lagos-based Havilland Chorale, and a member of ISME, ANIM, SOMEN, and PASMAE. Profiles: Google Scholar & ResearchGate.',
 };
 
 export interface DetailedWork extends PortfolioWork {

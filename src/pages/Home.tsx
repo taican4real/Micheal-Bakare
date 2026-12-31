@@ -18,6 +18,7 @@ import {
 import { Link } from 'react-router-dom';
 import SEO from '../components/SEO';
 import ResponsiveImage from '../components/ResponsiveImage';
+import FeaturedRoundtableEvent from '../components/FeaturedRoundtableEvent';
 import { useEffect, useState } from 'react';
 import { collection, onSnapshot } from 'firebase/firestore';
 import { db } from '../lib/firebase';
@@ -50,12 +51,6 @@ const DEFAULT_RESEARCH_HIGHLIGHTS: HighlightItem[] = [
       'Investigating church sound, congregational musicking, semiotic unity, and biblical music therapy in Nigerian Christian communities.',
     author: 'Musicology & Church Music',
     role: 'Yoruba Studies Review (2026) · Southern Semiotic Review (2026)',
-  },
-  {
-    quote:
-      'Directing the Lagos-based Havilland Chorale and leading gospel music stewardship and training through RAMBMUSCAFRICA.',
-    author: 'Choral Direction & Leadership',
-    role: 'ISME · ANIM · SOMEN · PASMAE',
   },
 ];
 
@@ -249,8 +244,7 @@ export default function Home() {
                   className="text-base sm:text-lg text-ink-muted max-w-xl leading-relaxed font-light mb-10"
                 >
                   Scholar, Afro-classic pianist, and choral director affiliated with the Department
-                  of Music and Sound Production, University of Lagos (UNILAG), and Meadow Hall
-                  College of Education. Founder of RAMBMUSCAFRICA and director of Havilland Chorale.
+                  of Music and Sound Production, University of Lagos (UNILAG).
                 </motion.p>
               </div>
 
@@ -713,6 +707,13 @@ export default function Home() {
           </div>
         </div>
       </section>
+
+      {/* Featured Roundtable Event — Directly above Archive Dispatch footer */}
+      <FeaturedRoundtableEvent
+        showTopRule
+        showMediaLink
+        className="pb-16 sm:pb-24"
+      />
     </div>
   );
 }

@@ -6,6 +6,7 @@ import { db } from '../lib/firebase';
 import { collection, onSnapshot } from 'firebase/firestore';
 import ResponsiveImage from '../components/ResponsiveImage';
 import LightboxModal, { LightboxImage } from '../components/LightboxModal';
+import FeaturedRoundtableEvent from '../components/FeaturedRoundtableEvent';
 import SEO from '../components/SEO';
 import { RuleDraw, EDITORIAL_EASE } from '../components/ScrollReveal';
 import { SCHOLAR_LINKS, SCHOLAR_PROFILE } from '../data/scholarProfile';
@@ -207,8 +208,21 @@ export default function Media() {
         <RuleDraw className="mt-14" />
       </section>
 
+      {/* Featured Event — Single Unified Roundtable Showcase (Video + 3 Photographs) */}
+      <FeaturedRoundtableEvent onInspectPhoto={setLightboxImage} showBottomRule />
+
       {/* Clean Unboxed Media Grid */}
       <section className="max-w-7xl mx-auto px-4 sm:px-8 lg:px-12 mb-16 sm:mb-28">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-10 sm:mb-12">
+          <div>
+            <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-accent mb-2.5">
+              Archive
+            </p>
+            <h2 className="font-serif text-3xl md:text-4xl text-ink leading-tight">
+              Publications &amp; Journal Appearances
+            </h2>
+          </div>
+        </div>
         {isLoading ? (
           <div className="py-24 text-center text-ink-muted font-light">
             Loading media archive...
