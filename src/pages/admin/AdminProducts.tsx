@@ -10,8 +10,9 @@ import {
   setDoc,
   updateDoc,
   serverTimestamp,
+  writeBatch,
 } from 'firebase/firestore';
-import { Edit2, ExternalLink, Plus, Search, Sparkles, Trash2 } from 'lucide-react';
+import { Edit2, ExternalLink, Plus, Search, Sparkles, Tag, Trash2 } from 'lucide-react';
 import { db, handleFirestoreError, OperationType } from '../../lib/firebase';
 import { Product } from '../../types';
 import { DEFAULT_SHOP_ITEMS } from '../../data/shopCatalog';
@@ -21,6 +22,7 @@ export default function AdminProducts() {
   const [products, setProducts] = useState<Product[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isSeeding, setIsSeeding] = useState(false);
+  const [isBulkUpdating, setIsBulkUpdating] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState<'all' | 'active' | 'draft'>('all');
   const [feedback, setFeedback] = useState<string | null>(null);
@@ -115,6 +117,41 @@ export default function AdminProducts() {
     }
   };
 
+  const hasNon2500Product = useMemo(
+    () => products.some((p) => Number(p.price) !== 2500 || (p.currency || 'NGN') !== 'NGN'),
+    [products]
+  );
+
+  const handleSetAllPriceTo2500 = async () => {
+    if (isBulkUpdating || products.length === 0) return;
+    setIsBulkUpdating(true);
+    setFeedback(null);
+    try {
+      const targets = products.filter(
+        (p) => p.id && (Number(p.price) !== 2500 || (p.currency || 'NGN') !== 'NGN')
+      );
+      if (targets.length === 0) {
+        setFeedback('All products are already set to ₦2,500.');
+        return;
+      }
+      const batch = writeBatch(db);
+      for (const product of targets) {
+        batch.update(doc(db, 'products', product.id!), {
+          price: 2500,
+          currency: 'NGN',
+          updatedAt: serverTimestamp(),
+        });
+      }
+      await batch.commit();
+      setFeedback(`Updated ${targets.length} product${targets.length === 1 ? '' : 's'} to ₦2,500.`);
+    } catch (error) {
+      handleFirestoreError(error, OperationType.UPDATE, 'products');
+      setFeedback('Failed to update product prices. Check permissions and try again.');
+    } finally {
+      setIsBulkUpdating(false);
+    }
+  };
+
   return (
     <div className="space-y-8">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -135,6 +172,17 @@ export default function AdminProducts() {
             >
               <Sparkles size={16} />
               {isSeeding ? 'Seeding...' : 'Load Starter Catalog'}
+            </button>
+          )}
+          {hasNon2500Product && !isLoading && (
+            <button
+              type="button"
+              onClick={handleSetAllPriceTo2500}
+              disabled={isBulkUpdating}
+              className="inline-flex items-center gap-2 border border-border-subtle bg-surface text-ink px-5 py-2.5 rounded-full text-sm font-medium hover:border-ink transition-colors disabled:opacity-50 whitespace-nowrap"
+            >
+              <Tag size={15} />
+              {isBulkUpdating ? 'Updating...' : 'Set All to ₦2,500'}
             </button>
           )}
           <Link

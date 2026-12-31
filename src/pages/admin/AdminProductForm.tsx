@@ -19,7 +19,7 @@ export default function AdminProductForm() {
   const [formData, setFormData] = useState<Partial<Product>>({
     title: '',
     description: '',
-    price: 5000,
+    price: 2500,
     currency: 'NGN',
     category: PRODUCT_CATEGORIES[0],
     coverImageUrl: '',

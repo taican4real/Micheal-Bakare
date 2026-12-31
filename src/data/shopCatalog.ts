@@ -13,7 +13,7 @@ export const DEFAULT_SHOP_ITEMS: Product[] = [
     category: 'Choral Scores',
     description:
       'Complete engraved score for mixed voices (SATB), piano, and optional Amapiano log drum percussion. Originally published in the Journal of Music Composition (JOMUSCOM, Vol. 2, No. 5, 2026), licensed for church, school, and concert choir rehearsals.',
-    price: 7500,
+    price: 2500,
     currency: 'NGN',
     fulfillmentType: 'digital',
     sku: 'MB-SC-001',
@@ -33,7 +33,7 @@ export const DEFAULT_SHOP_ITEMS: Product[] = [
     category: 'Manuscripts',
     description:
       'Curated archival folio uniting Oniruu’ru Iyin (Various Praise) and Ayo Keresi (The Joy of Christmas) alongside pronunciation guides and conducting annotations prepared for the Havilland Family Chorale.',
-    price: 18500,
+    price: 2500,
     currency: 'NGN',
     fulfillmentType: 'physical',
     sku: 'MB-FL-002',
@@ -53,7 +53,7 @@ export const DEFAULT_SHOP_ITEMS: Product[] = [
     category: 'Education Guides',
     description:
       'Practical classroom workbook translating Dr. Bakare’s early childhood music education research (JONMED No. 11 & No. 14) into lesson plans, indigenous folk rhymes, rhythmic games, and notation exercises for Nigerian schools.',
-    price: 12000,
+    price: 2500,
     currency: 'NGN',
     fulfillmentType: 'physical',
     sku: 'MB-ED-003',
@@ -73,7 +73,7 @@ export const DEFAULT_SHOP_ITEMS: Product[] = [
     category: 'Audio Recordings',
     description:
       'Curated recording anthology celebrating contemporary Nigerian sacred and gospel-classical choral repertoire directed by Dr. Micheal Adeleke Bakare. Mastered for high-fidelity listening and study by conductors and choirs.',
-    price: 25000,
+    price: 2500,
     currency: 'NGN',
     fulfillmentType: 'physical',
     sku: 'MB-AU-004',
@@ -93,7 +93,7 @@ export const DEFAULT_SHOP_ITEMS: Product[] = [
     category: 'Books & Monographs',
     description:
       'A concise research-backed monograph and mentorship handbook examining choral pathways in Lagos State secondary schools, designed for music directors, parents, and emerging vocalists planning sustained musical careers.',
-    price: 5000,
+    price: 2500,
     currency: 'NGN',
     fulfillmentType: 'digital',
     sku: 'MB-BK-005',
@@ -113,7 +113,7 @@ export const DEFAULT_SHOP_ITEMS: Product[] = [
     category: 'Digital Resources',
     description:
       'Essential rehearsal templates, intonation warm-ups, sectional schedules, and RAMBMUSCAFRICA worship stewardship frameworks created for church music directors and university ensemble leaders.',
-    price: 9500,
+    price: 2500,
     currency: 'NGN',
     fulfillmentType: 'digital',
     sku: 'MB-DG-006',
